@@ -3,6 +3,7 @@
 
 import argparse, hashlib, json, os, random, time
 from datetime import datetime
+from pathlib import Path
 
 MAJORS = (
     "愚者 魔术师 女祭司 女皇 皇帝 教皇 恋人 战车 力量 隐士 命运之轮 正义 "
@@ -76,6 +77,32 @@ def draw_cards(spread_key, question="", seed=None, time_factor=None):
     }
 
 
+
+DECK_DIR = Path(__file__).resolve().parent.parent / "assets" / "deck-v0.1"
+
+
+def attach_card_images(result, deck_dir=DECK_DIR):
+    """Attach local artwork paths without changing the random draw."""
+    deck_dir = Path(deck_dir).resolve()
+    manifest = json.loads((deck_dir / "manifest.json").read_text(encoding="utf-8"))
+    entries = {entry["engine_key"]: entry for entry in manifest["cards"]}
+    if len(manifest["cards"]) != len(CARDS) or set(entries) != set(CARDS):
+        raise ValueError("Deck manifest must match all 78 tarot engine keys")
+    for card in result["cards"]:
+        entry = entries[card["card"]]
+        image_path = (deck_dir / entry["path"]).resolve()
+        if image_path.parent != deck_dir or not image_path.is_file():
+            raise ValueError(f"Card artwork missing: {card['card']}")
+        if hashlib.sha256(image_path.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"Card artwork checksum mismatch: {card['card']}")
+        card["image"] = {
+            "path": str(image_path),
+            "rotation_degrees": 180 if card["orientation"] == "逆位" else 0,
+        }
+    result["deck"] = "deck-v0.1"
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description="塔罗牌抽牌脚本")
     parser.add_argument("--spread", required=True, choices=SPREADS)
@@ -83,8 +110,15 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--time-factor", choices=TIME)
     parser.add_argument("--json-only", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--deck", choices=("text", "visual"), default="text", help="visual: include bundled card image paths")
     args = parser.parse_args()
-    print(json.dumps(draw_cards(args.spread, args.question, args.seed, args.time_factor), ensure_ascii=False, indent=2))
+    result = draw_cards(args.spread, args.question, args.seed, args.time_factor)
+    if args.deck == "visual":
+        try:
+            attach_card_images(result)
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(f"Visual deck unavailable: {exc}. Use --deck text to draw without artwork.")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
