@@ -1,0 +1,552 @@
+{
+  "version": "0.1",
+  "source": "deck-v0.1",
+  "cards": [
+    {
+      "engine_key": "愚者",
+      "path": "major-00.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "8230e8f2249a4bc13e1164b23eb19ec00eac814cab1c9c14142f3e00e95691a0"
+    },
+    {
+      "engine_key": "魔术师",
+      "path": "major-01.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "e8d425b6a18b705b529a19ccec8cbe52edb4786139ffdac42ed3c6595ee27546"
+    },
+    {
+      "engine_key": "女祭司",
+      "path": "major-02.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "5bb2c51ce01982cee425f0be456f2f616111bf3a6e02c3126e842f56128c2d82"
+    },
+    {
+      "engine_key": "女皇",
+      "path": "major-03.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "58794ecf114bc744221771732fd6a0488a210346a531132afd10edb34e46a2eb"
+    },
+    {
+      "engine_key": "皇帝",
+      "path": "major-04.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a48eeed205d55c004f6373ee525688e944829ba50fdc26d2619bf56ca5225cf2"
+    },
+    {
+      "engine_key": "教皇",
+      "path": "major-05.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "88750eb73b1bb4280cb71b1091dfd90362e7f8c6b8f0e95addc26bbae4bdc71a"
+    },
+    {
+      "engine_key": "恋人",
+      "path": "major-06.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "58e281a6aaf4e04e53be887c429f1ac00dc501b768ad8106723f6b24082eb4b9"
+    },
+    {
+      "engine_key": "战车",
+      "path": "major-07.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "532fbd06af6c7f68865e9dca6de25d3b0c2e77b8e80a1c1fa306915f03f66509"
+    },
+    {
+      "engine_key": "力量",
+      "path": "major-08.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ce02c97a3d75629f6789a1d8fd592feb8c838979c4731a3e51296ddccecc490e"
+    },
+    {
+      "engine_key": "隐士",
+      "path": "major-09.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "bad09fc71bd798807f2251f3b3f27ceb5eeb5c625fe6c212aa6c8fe513747d4e"
+    },
+    {
+      "engine_key": "命运之轮",
+      "path": "major-10.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "c719666b2a4def2c79d0f22bb4fa17ca7861be738a3e59311c139739da4714f2"
+    },
+    {
+      "engine_key": "正义",
+      "path": "major-11.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "0c38b5f2985066a51b049f6e3f30e5ce6b976a7e533b9ace2882120202c179f6"
+    },
+    {
+      "engine_key": "倒吊人",
+      "path": "major-12.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "7cae4e5b5a4962acd76c27ba68d11be56ba7df876a81d07fd869881dafb13761"
+    },
+    {
+      "engine_key": "死神",
+      "path": "major-13.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a4c786fd1d3c9aeb609b13595024c7c361ef57f799057ef240b2d54c2291c524"
+    },
+    {
+      "engine_key": "节制",
+      "path": "major-14.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "346b73b53c3e02d16052cef960a428daf78bc8d17a659ffb643cf664564612f5"
+    },
+    {
+      "engine_key": "恶魔",
+      "path": "major-15.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "d719058fe7f39e30178c38ba9f6ce8f2448f2c336f1f8b50b15207c86e1faed2"
+    },
+    {
+      "engine_key": "高塔",
+      "path": "major-16.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "05605e0c1e75f84a317f427d9561d443f9c76b500596ebb009ad677193cf6cc5"
+    },
+    {
+      "engine_key": "星星",
+      "path": "major-17.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ed8ececd538a159286b8928b8e5561db849dfd4f37feaf6f66fe1331b26af214"
+    },
+    {
+      "engine_key": "月亮",
+      "path": "major-18.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "fe5671912e08515a648c287ad36b7bd9f26acfce90f12383391352aa37981e5b"
+    },
+    {
+      "engine_key": "太阳",
+      "path": "major-19.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "cdfa07c4e237a931021770fe121aa402cf3d80c1d352a290515cf3f07585a9e2"
+    },
+    {
+      "engine_key": "审判",
+      "path": "major-20.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "910daecd3c0b412a24cddbcb5e7e6588f87fc9d262a91c05c0e87a0309d3a18a"
+    },
+    {
+      "engine_key": "世界",
+      "path": "major-21.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "0b63ff2657135ffce3f8d58a640f079c23e0fb85d564478ba95b10cd6f3948cb"
+    },
+    {
+      "engine_key": "权杖Ace",
+      "path": "wands-01.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "21bb0f6efa6ade7384d96ebdc79d7dc30a40dd68ea8f1f0b10b96fb69ddc949e"
+    },
+    {
+      "engine_key": "权杖二",
+      "path": "wands-02.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "4ae8af258b546df71bdd26efcf8f2852149955c93b24a1799236a61bfb32f7b5"
+    },
+    {
+      "engine_key": "权杖三",
+      "path": "wands-03.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "8fda02eb5dc6fdc8774125e6254de4052234f8148726b58221395865a8e85e7c"
+    },
+    {
+      "engine_key": "权杖四",
+      "path": "wands-04.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "8f886739d64f1a737488cee1fee271f426eb904d647827d0b4025a986dbca9b3"
+    },
+    {
+      "engine_key": "权杖五",
+      "path": "wands-05.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "13a5fe66609a5a498b79bebd0ef122c665d669b66ef7b56a15ecf8baff1db415"
+    },
+    {
+      "engine_key": "权杖六",
+      "path": "wands-06.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "b807581cc21ef89cb915514ef37370b676f3781f2c6dc45ed1ffcb8d83af2285"
+    },
+    {
+      "engine_key": "权杖七",
+      "path": "wands-07.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ef96edeaf071af400d31dde25237e6d9dc7b5da51751eba209c2e4ea24c4edfd"
+    },
+    {
+      "engine_key": "权杖八",
+      "path": "wands-08.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "e5645b11ab5d87508147a4bdc3f56adc1eda661a8ef3f319bf4a4c46b42981ff"
+    },
+    {
+      "engine_key": "权杖九",
+      "path": "wands-09.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "4fb5f8296dfd7bb59910e267094928c2499a5eef5abafb2d2b4fb975b24c4161"
+    },
+    {
+      "engine_key": "权杖十",
+      "path": "wands-10.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "521b52cd2cc512878ff36700142605c85917ec4b3372074c32f357876624e01e"
+    },
+    {
+      "engine_key": "权杖侍从",
+      "path": "wands-11.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a85836a48610e8b471b3f91b4aca4fd7bf3a6eb57ddfac88a18d8301921338db"
+    },
+    {
+      "engine_key": "权杖骑士",
+      "path": "wands-12.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "1d0650287e1bbbbf2371509deaf7e0ccad11c4d4d932a1e3723ce249b385a7bf"
+    },
+    {
+      "engine_key": "权杖皇后",
+      "path": "wands-13.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a0f3d5d773f6842d869bbcb9989e1c14274bf1b876c08c6ff407cdcddb15c298"
+    },
+    {
+      "engine_key": "权杖国王",
+      "path": "wands-14.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ec7a1a01f3e00cbc9721b4a547c1d54121bce7328a9f34776b3e09a246023948"
+    },
+    {
+      "engine_key": "圣杯Ace",
+      "path": "cups-01.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "f8bc4219130a55854d9af5c05a818c6fd2ca261a23f889641b0337afed1a9b28"
+    },
+    {
+      "engine_key": "圣杯二",
+      "path": "cups-02.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "3b253763415b65f8efc933beb3dee69f028271cae40b734b8d370d0078a0d44b"
+    },
+    {
+      "engine_key": "圣杯三",
+      "path": "cups-03.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "987920e3fa754c95e86055ce043ae03be6f48d0e385a8321628964a8f50844e7"
+    },
+    {
+      "engine_key": "圣杯四",
+      "path": "cups-04.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "5f16bfe9f28dcccd4250a70daa8f4dc859dd3b35c3a8d8d34640d74d821cb8b8"
+    },
+    {
+      "engine_key": "圣杯五",
+      "path": "cups-05.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "2d317b09313275e32a047fee2473ddb683a68d7b0f8e4a349403001b16a40a10"
+    },
+    {
+      "engine_key": "圣杯六",
+      "path": "cups-06.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "d87e3bd097254434abadc304cc5ba4411925fe4491641f4d2f80394f891027b5"
+    },
+    {
+      "engine_key": "圣杯七",
+      "path": "cups-07.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "8753ffbe4545c8acba3ccf5a85c1ecd80ec5308ff073765b95f2189da7d4bd50"
+    },
+    {
+      "engine_key": "圣杯八",
+      "path": "cups-08.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a34d322f2a52e8ae24619606e158ccb9ea86a024e2bba2464ffbb87ed8a0ab8c"
+    },
+    {
+      "engine_key": "圣杯九",
+      "path": "cups-09.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "24b45b557c26d1b944536a0219f04f2547858ad92c96584200f720c8ebe72575"
+    },
+    {
+      "engine_key": "圣杯十",
+      "path": "cups-10.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "822c872c55105065aa32f9456d60adfa6477a295cec26f3fad4ac364a59192a4"
+    },
+    {
+      "engine_key": "圣杯侍从",
+      "path": "cups-11.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "acc3210b481e2f09958ae4c47c9423da3b705a2f26480185485f8467bba9cc5d"
+    },
+    {
+      "engine_key": "圣杯骑士",
+      "path": "cups-12.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "7ade9dd56d38913be2c2ba53e542b016be90c6fde0c6ff183d91729ffeb1981d"
+    },
+    {
+      "engine_key": "圣杯皇后",
+      "path": "cups-13.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "5b1d3561ac724fecc396ee30feb76ecc9f8ca81cc6d1596d73f94af9ff7eb46a"
+    },
+    {
+      "engine_key": "圣杯国王",
+      "path": "cups-14.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ae6e31fe860cc0fe367e24a61fc196ee9439d50dbeaab0b6f109b6f22b302a3f"
+    },
+    {
+      "engine_key": "宝剑Ace",
+      "path": "swords-01.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "829f94efdb63251335a5d1f3d2b8243c552be49cd8350cceb8bd94d4189fc450"
+    },
+    {
+      "engine_key": "宝剑二",
+      "path": "swords-02.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "43b51f17c1ef8dc9ec3532b42e9978b772b1fb9a55ef32a3400d462207a9844a"
+    },
+    {
+      "engine_key": "宝剑三",
+      "path": "swords-03.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "89460ac8904e2f963e0a4a517d737a2db8d927806176939f4d96593e7d0d34e1"
+    },
+    {
+      "engine_key": "宝剑四",
+      "path": "swords-04.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "30460fdc04a8ceefae07d0b9d643bb2f13fca7a6027a8b4caff41323d6a75009"
+    },
+    {
+      "engine_key": "宝剑五",
+      "path": "swords-05.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "d7160b9a76a70fb9b9cd5ab53d9cf74e18a20202934b1f7ab63f1b2b74a8292c"
+    },
+    {
+      "engine_key": "宝剑六",
+      "path": "swords-06.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "f33c35235cf61c76972c5c48a231dcdea0d6b6f20add16c5b2f2cec484a96637"
+    },
+    {
+      "engine_key": "宝剑七",
+      "path": "swords-07.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "b2d0330dd8096b00b0ccf05cf73c462d39d6f89a05c09bf086cfc1c0adf23482"
+    },
+    {
+      "engine_key": "宝剑八",
+      "path": "swords-08.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "8d71240db6c27ae1000ee19fbfe174a4a8ea06763b7b0dc8aee1c5302d63052f"
+    },
+    {
+      "engine_key": "宝剑九",
+      "path": "swords-09.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a2499e36842711cfc34e17f2419b4776b091a9fccf97e87cec3d255d2e02083c"
+    },
+    {
+      "engine_key": "宝剑十",
+      "path": "swords-10.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "9e711d28d9206f5725153cba29377b855156f5128329d0e2ce4ec51dfc0845e7"
+    },
+    {
+      "engine_key": "宝剑侍从",
+      "path": "swords-11.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "0dd2030a9026b45296524b91694094ff8c4b3c2c4908e39c73d16500910df904"
+    },
+    {
+      "engine_key": "宝剑骑士",
+      "path": "swords-12.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "9f9e9ae76e205453e71d7c75a8b94ebcb57168e80d1b30de97043d3c206e122c"
+    },
+    {
+      "engine_key": "宝剑皇后",
+      "path": "swords-13.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "c591335571b4265f087ad17a3894d585b3f9f2c95b55148dfafbbf464e1a9309"
+    },
+    {
+      "engine_key": "宝剑国王",
+      "path": "swords-14.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "c8b6bb3153e3ceb1a652830f68d30a4db5109f73047158eb13fe29cee32168cb"
+    },
+    {
+      "engine_key": "星币Ace",
+      "path": "pentacles-01.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "52021739eeab6ebc02256b838039df5a7ebd821a7b2e8449f01947418631ed6c"
+    },
+    {
+      "engine_key": "星币二",
+      "path": "pentacles-02.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "5a09a456faabb68b7572cf694d99039c012b077fa62847f4f17bd5fdec095daf"
+    },
+    {
+      "engine_key": "星币三",
+      "path": "pentacles-03.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "ddd6e8bfe0c6ef400a748bf360b4cb0e3bc36eaeed22eaa03af781a82023fc32"
+    },
+    {
+      "engine_key": "星币四",
+      "path": "pentacles-04.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "933f24337f0824fe001d02bbb22494d2a4c89d0e705f31a5191b285b7b620a04"
+    },
+    {
+      "engine_key": "星币五",
+      "path": "pentacles-05.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "a9e35c16e5258a5795560c78c9a002badbd91b84f2789bff2ab811972caf0215"
+    },
+    {
+      "engine_key": "星币六",
+      "path": "pentacles-06.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "33605f21e2df4f32681b56aee12cc3ed7d1eb56c42e47252c0a3e4f1c910693d"
+    },
+    {
+      "engine_key": "星币七",
+      "path": "pentacles-07.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "2cd1ec52229a97bd1d4be3dd2b7fe1e8346e5338f5ff99d2eddb73aa5b2ead86"
+    },
+    {
+      "engine_key": "星币八",
+      "path": "pentacles-08.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "edbad2e4b503db57a553a7b918edb3f428eac90014bcd39bdade5637964152af"
+    },
+    {
+      "engine_key": "星币九",
+      "path": "pentacles-09.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "84570f11a08208594184a5bb1e84df809719e3d00df5f105576039708383ce05"
+    },
+    {
+      "engine_key": "星币十",
+      "path": "pentacles-10.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "7a9ade9a000ff0859fb5dbd60092204bf362cc395975899baac7fa55d67d1ed2"
+    },
+    {
+      "engine_key": "星币侍从",
+      "path": "pentacles-11.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "51bc92d0eeaafc926ee7c3199d1d801b2da77d7fefc04904cecd97a438683727"
+    },
+    {
+      "engine_key": "星币骑士",
+      "path": "pentacles-12.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "cfae8d558bf4d1ebda611f122371d4f528f48f1dab87e25faf1c4ba925387f40"
+    },
+    {
+      "engine_key": "星币皇后",
+      "path": "pentacles-13.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "02cd18f825f5248e8f85743acfa9b96c07fdb991ff0491c239ea60b2b8039543"
+    },
+    {
+      "engine_key": "星币国王",
+      "path": "pentacles-14.jpg",
+      "width": 768,
+      "height": 1152,
+      "sha256": "45989527839bf26a95fd95bab463249b45cd1c760e43499c59eaae6ce65036fa"
+    }
+  ]
+}

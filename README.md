@@ -5,6 +5,7 @@ AI 塔罗占卜 Agent Skill，为 Cursor / Claude Code / OpenClaw 等 AI agent �
 ## 特性
 
 - **78 张完整牌义**：韦特 + 托特 + 现代心理塔罗三大系统融合，每张大阿卡纳含心理原型与托特视角
+- **可选原创视觉牌面**：内置 78 张抽象电影感牌图，可随随机抽牌输出对应图片与旋转角度，不改变抽牌逻辑。
 - **6 种牌阵**：单张 / 三牌阵 / 五牌阵 / 月亮牌阵 / 马蹄形 / 凯尔特十字
 - **牌间关系理论体系**：愚人之旅 / 数字旅程 / 牌性（Elemental Dignities）/ 对位牌 / 宫廷牌关系网 / 生命之树，覆盖所有可能的牌对组合
 - **真随机抽牌脚本**：Python 脚本 `scripts/draw.py`，密码学安全随机源，位置权重、时段因子、正逆位概率全内置
@@ -20,6 +21,7 @@ references/
   card-relations.md             # 牌间关系理论体系（6 套理论 / 2 层架构）
   combinations.md               # 经典牌间组合 + 花色集中/密度规则
   spreads.md                    # 6 种牌阵布局与解读顺序
+assets/deck-v0.1/               # 78 张优化 JPEG + 可校验映射
 scripts/
   draw.py                       # 真随机抽牌脚本（Python 3）
 ```
@@ -56,6 +58,16 @@ python3 scripts/draw.py --spread celtic --question "感情"
 # 指定种子复现
 python3 scripts/draw.py --spread three --question "事业" --seed 42
 ```
+
+### 可选视觉牌面
+
+```bash
+python3 scripts/draw.py --spread three --question "事业方向" --deck visual
+```
+
+原有默认文本输出保持不变。开启视觉模式后，每张牌新增 `image.path`（本地图像绝对路径）及 `image.rotation_degrees`（正位 0 / 逆位 180），结果新增 `deck`。Agent 应把实际抽中的图像按牌阵顺序展示给用户（按 rotation_degrees 处理正逆位），解读继续使用既有牌义及牌间关系，不依赖模型视觉能力。复现抽牌需同时指定 `--seed` 与 `--time-factor`。
+
+内置 JPEG 为 768 × 1152，供模型读取与展示；[完整 1024 × 1536 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1) 为独立预发布。牌面为初版设计，非印刷成品。视觉素材许可与代码 MIT 许可分开，暂未最终确定。
 
 ## 许可
 
