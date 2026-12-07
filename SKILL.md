@@ -31,7 +31,7 @@ python3 scripts/draw.py --spread three --seed 123 --time-factor night --question
 
 ## 可选牌面模式（deck-v0.1）
 
-用户希望看牌面、用图像解牌时，使用同一抽牌命令并加 `--deck visual`；默认 `--deck text` 保持原工作流。
+用户希望看牌面时，使用同一抽牌命令并加 `--deck visual`；默认 `--deck text` 保持原工作流。
 
 ```bash
 python3 scripts/draw.py --spread three --question "<问题>" --deck visual
@@ -39,7 +39,7 @@ python3 scripts/draw.py --spread three --question "<问题>" --deck visual
 
 脚本会为每张随机抽出的牌返回 `image.path`（真实的本地图像绝对路径）与 `image.rotation_degrees`（正位 0、逆位 180）。不会改变牌序、概率、seed 或 time_factor。读取这些图片，不要再次选牌。若平台支持展示图片，应按牌阵顺序展示实际抽中的牌面，并按旋转角度渲染；如果无法旋转，显示原图并明确标注逆位。
 
-有视觉能力时，逐张实际查看图片，先观察构图、光线、物件、留白和人物姿态，再结合牌位、正逆位与传统牌义给出有根据的补充解读；不要把创作提示、看不见的细节或纯粹猜测当成视觉证据。无法读图时仍可按传统牌义解读，明确说明未读取图像；不可谎称看过图。图像只是一个补充透镜，不替代原有牌间关系和安全规则。
+只把这些图作为随机抽牌的可选展示输出，解读仍严格遵循下文原有牌义、透镜、牌间关系及安全规则。不必将图像作为新的解读依据，也不要求模型读取图像。平台无法直接展示图像时，说明限制并保留正常文本输出。
 
 ## 解读
 
