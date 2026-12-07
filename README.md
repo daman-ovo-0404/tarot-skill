@@ -65,7 +65,7 @@ python3 scripts/draw.py --spread three --question "事业" --seed 42
 python3 scripts/draw.py --spread three --question "事业方向" --deck visual
 ```
 
-原有默认文本输出保持不变。开启视觉模式后，每张牌新增 `image.path`（本地图像绝对路径）及 `image.rotation_degrees`（正位 0 / 逆位 180），结果新增 `deck`。支持视觉输入的 Agent 应实际读取抽中的图像，展示牌阵并结合构图解读；不具备视觉能力时仍可正常使用传统牌义。复现抽牌需同时指定 `--seed` 与 `--time-factor`。
+原有默认文本输出保持不变。开启视觉模式后，每张牌新增 `image.path`（本地图像绝对路径）及 `image.rotation_degrees`（正位 0 / 逆位 180），结果新增 `deck`。Agent 应把实际抽中的图像按牌阵顺序展示给用户（按 rotation_degrees 处理正逆位），解读继续使用既有牌义及牌间关系，不依赖模型视觉能力。复现抽牌需同时指定 `--seed` 与 `--time-factor`。
 
 内置 JPEG 为 768 × 1152，供模型读取与展示；[完整 1024 × 1536 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1) 为独立预发布。牌面为初版设计，非印刷成品。视觉素材许可与代码 MIT 许可分开，暂未最终确定。
 
