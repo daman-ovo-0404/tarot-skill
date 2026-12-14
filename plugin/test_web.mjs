@@ -1,7 +1,7 @@
 import { meaning } from "./public/meanings.js";
 import { readingPrompt } from "./public/share.js";
 import { readFileSync } from "node:fs";
-import { prepare, reveal, draw } from "./public/engine.js";
+import { prepare, reveal, draw, spreadHash, readSpread } from "./public/engine.js";
 import worker from "./build/_worker.js";
 import { strict as assert } from "node:assert";
 const tests = [];
@@ -9,10 +9,17 @@ const api = async (path, init) => {
   assert.equal(path, "/mcp");
   const { params } = JSON.parse(init.body);
   assert(!("question" in params.arguments));
-  return worker.fetch(new Request("https://preview.invalid" + path, init), {
+  const response = await worker.fetch(new Request("https://preview.invalid" + path, init), {
     TAROT_SECRET: "dummy-test-only-secret-01234567891",
   });
+  const data = (await response.clone().json()).result?.structuredContent;
+  if (data?.cards) assert.equal(data.spread_url, "https://preview.invalid/" + spreadHash(data));
+  else assert(!data?.spread_url);
+  return response;
 };
+for (const hash of ["#v1/three/major-01", "#v1/single/major-99", "#v1/single/../x",
+  "#v1/three/major-00.major-00r.major-01", "#v1/__proto__/major-10", "#v1/single/major-00/a"])
+  assert.throws(() => readSpread(hash));
 const offline = async () =>
   new Response("<html>preview</html>", { status: 404 });
 for (const local of [true, false]) {
@@ -44,6 +51,10 @@ for (const local of [true, false]) {
     for (const r of [b, c]) {
       assert.equal(!!r.local, local);
       assert(r.cards.every((c) => c.image.original_url.startsWith("deck/")));
+      const restored = readSpread(spreadHash(r));
+      assert.deepEqual(restored.cards, r.cards);
+      assert.equal(restored.mode, "snapshot");
+      assert(!("question" in restored || "seed" in restored || "session" in restored));
       tests.push(r);
     }
     if (!local) {

@@ -164,6 +164,10 @@ async function run(name, args, env, origin) {
       rotation_degrees: orientation === "逆位" ? 180 : 0,
     },
   }));
+  const codes = receipt.cards.map(({card, orientation}) =>
+    ART[card][0].slice(0, -4) + (orientation === "逆位" ? "r" : "")
+  );
+  receipt.spread_url = origin + "/#v1/" + spread + "/" + codes.join(".");
   return receipt;
 }
 export default {

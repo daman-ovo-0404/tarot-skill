@@ -42,6 +42,7 @@ class PickTests(unittest.TestCase):
                 self.assertEqual([c["card"] for c in text["cards"]], [deck[i-1][0] for i in slots])
                 visual = pick.draw.attach_card_images(pick.reveal(*args))
                 self.assertEqual(visual.pop("deck"), "deck-v0.1")
+                self.assertIn("/#v1/" + spread + "/", visual.pop("spread_url"))
                 for c in visual["cards"]:
                     self.assertEqual(c.pop("image")["rotation_degrees"], 180 if c["orientation"] == "逆位" else 0)
                 self.assertEqual(text, visual)
@@ -88,6 +89,8 @@ class PickTests(unittest.TestCase):
             plain = run("replay", "--seed", str(result["seed"]), "--time-factor", "night",
                         "--spread", "three", *common, "--deck", "text")
             result.pop("deck")
+            self.assertNotIn("spread_url", plain)
+            self.assertIn("/#v1/three/", result.pop("spread_url"))
             for card in result["cards"]:
                 card.pop("image")
             self.assertEqual(plain, result)

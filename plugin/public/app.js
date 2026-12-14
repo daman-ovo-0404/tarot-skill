@@ -1,4 +1,4 @@
-import { prepare, reveal, draw } from "./engine.js";
+import { prepare, reveal, draw, readSpread, spreadHash } from "./engine.js";
 import { makePoster, readingPrompt } from "./share.js";
 import { meaning } from "./meanings.js";
 
@@ -163,7 +163,7 @@ dlg.onclose = () => {
     posterURL = null;
     posterBlob = null;
   }
-  if (location.hash)
+  if (Object.hasOwn(pages, location.hash.slice(1)))
     history.replaceState(null, "", location.pathname + location.search);
 };
 function go(s) {
@@ -210,6 +210,7 @@ function select(i) {
   fan.setAttribute("aria-label", title + "，点击更换牌阵");
 }
 function startOver(clear = false) {
+  if (location.hash.startsWith("#v1/")) history.replaceState(null, "", location.pathname);
   if (clear) topic.value = "";
   picks = [];
   receipt = null;
@@ -218,6 +219,7 @@ function startOver(clear = false) {
   go("home");
 }
 function home() {
+  if (screen === "result" && receipt.mode === "snapshot") return startOver(true);
   if (screen === "home") return;
   if (screen === "choose" || (screen === "result" && !saved())) {
     show(
@@ -450,6 +452,7 @@ function result(data, historyEntry) {
           (el) => el.getBoundingClientRect(),
         );
   receipt = data;
+  $("#result [data-do=proof]").textContent = data.mode === "snapshot" ? "链接说明" : "抽牌凭证";
   stamp = historyEntry?.time || Date.now();
   opened.clear();
   question = historyEntry?.question ?? question;
@@ -509,7 +512,7 @@ function flip(i, restored = false) {
     document.body.classList.add("unveiled");
     $("#flipall").hidden = true;
     $("#after").hidden = false;
-    $("#reveal-info").textContent = "轻点任意牌面，查看画面与牌义";
+    $("#reveal-info").textContent = (receipt.mode === "snapshot" ? "已还原牌阵 · " : "") + "轻点任意牌面，查看画面与牌义";
     refreshSave();
   }
 }
@@ -546,6 +549,8 @@ function detail(i) {
 }
 function proof() {
   const r = screen === "choose" ? prepared : receipt;
+  if (r.mode === "snapshot")
+    return show("链接说明", "<p>这里显示链接中的牌序和正逆位。没有重新洗牌，也没有原始抽牌凭证。链接可以编辑，请勿将它用作抽牌证明。</p>");
   const items = [
     ["牌阵", r.spread],
     ["模式", r.mode],
@@ -582,7 +587,11 @@ function records() {
     return [];
   }
 }
-const saved = () => records().some((r) => r.receipt.seed === receipt.seed);
+const sameReading = (other) =>
+  receipt.mode === "snapshot"
+    ? other.mode === "snapshot" && spreadHash(other) === spreadHash(receipt)
+    : other.seed === receipt.seed;
+const saved = () => records().some((r) => sameReading(r.receipt));
 function refreshSave() {
   byAction("save").textContent = saved() ? "取消收藏" : "收藏到记录";
 }
@@ -598,7 +607,7 @@ function changeSaved() {
       HISTORY,
       JSON.stringify(
         remove
-          ? list.filter((x) => x.receipt.seed !== receipt.seed)
+          ? list.filter((x) => !sameReading(x.receipt))
           : [{ time: stamp, receipt, question }, ...list],
       ),
     );
@@ -817,6 +826,15 @@ const actions = {
       }
     busy = false;
   },
+  link: async () => {
+    const link = location.origin + "/" + spreadHash(receipt);
+    try {
+      await navigator.clipboard.writeText(link);
+      notice("已复制牌阵链接，不含问题。持有链接的人可以查看牌面。");
+    } catch {
+      show("复制牌阵链接", '<p>长按复制。链接不含问题，持有链接的人可以查看牌面。</p><textarea readonly>' + esc(link) + '</textarea>');
+    }
+  },
   save: changeSaved,
   restore,
   replace: (n) => {
@@ -905,6 +923,17 @@ topic.onkeydown = (e) => {
 };
 function onHash() {
   const target = location.hash.slice(1);
+  if (target.startsWith("v1/")) {
+    if (busy || screen === "choose" || (screen === "result" && receipt.mode !== "snapshot" && !saved()))
+      return notice("已保留当前牌局。请在新标签页打开牌阵链接。");
+    try {
+      const data = readSpread(location.hash);
+      result(data, {question: ""});
+    } catch {
+      show("无法还原牌阵", "<p>请检查链接是否完整。没有重新抽牌。</p>");
+    }
+    return;
+  }
   if (Object.hasOwn(pages, target)) show(...pages[target]);
 }
 window.addEventListener("hashchange", onHash);

@@ -737,3 +737,32 @@ export async function draw(spread) {
     ...(remote ? {} : { local: true }),
   };
 }
+
+// v1 uses the stable deck-v0.1 artwork filenames, never the shuffled slots.
+const cardById = new Map(CARDS.map(name => [ART[name][0].slice(0, -4), name]));
+
+export function spreadHash(receipt) {
+  const ids = receipt.cards.map(({card, orientation}) =>
+    ART[card][0].slice(0, -4) + (orientation === "逆位" ? "r" : "")
+  );
+  return "#v1/" + receipt.spread + "/" + ids.join(".");
+}
+
+export function readSpread(hash) {
+  if (hash.length > 180) throw Error("牌阵链接过长");
+  const [version, spread, codes, extra] = hash.split("/");
+  if (version !== "#v1" || !codes || extra !== undefined)
+    throw Error("牌阵链接格式不正确");
+  const { spread_name, positions } = layout(spread);
+  const seen = new Set();
+  const chosen = codes.split(".").map(code => {
+    const reversed = code.endsWith("r");
+    const card = cardById.get(reversed ? code.slice(0, -1) : code);
+    if (!card || seen.has(card)) throw Error("牌面无效或重复");
+    seen.add(card);
+    return [card, reversed ? "逆位" : "正位"];
+  });
+  if (chosen.length !== positions.length) throw Error("牌数与牌阵不符");
+  return {spread, spread_name, mode: "snapshot", deck: "deck-v0.1",
+          cards: decorate(positions, chosen)};
+}

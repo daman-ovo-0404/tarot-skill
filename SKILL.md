@@ -56,6 +56,8 @@ python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-f
 
 ## 先展示牌面，再读画面
 
+翻牌后，除非用户只要文字，先给出「查看完整牌阵」超链接，原样使用结果中的 spread_url（仅接受 https://tarot-notes.pages.dev/#v1/ 开头的链接），再尽量内联展示合图。即使内联图片显示失败也可直接打开本次牌阵。链接仅编码牌阵、牌名对应的图片编号和正逆位，任何持有者都可查看，不要追加问题、种子、会话或个人信息。没有该字段时沿用下方展示方式。
+
 自动抽牌、`reveal`、`replay` 默认使用 `--deck visual`。不要提前展示 `prepare` 的牌面。抽取完成后，在同一条回复中先展示整组牌，再给解读。除非用户想先自行感受，无需等用户回复。
 
 1. 默认直接展示合图。只执行一次抽牌或翻牌，把完整 JSON 保存到本次私有工作目录的 receipt.json，并读回用于解读。不要把 prepare、纯文字结果或用户问题发给外部服务。使用 Pillow ≥ 9.1 运行 `python3 scripts/render.py receipt.json spread.jpg`，输出使用本次独立的文件名。图片已按正逆位旋转，禁止再次旋转。按编号列出位置、牌名、正逆位。

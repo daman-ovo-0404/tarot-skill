@@ -138,6 +138,11 @@ def attach_card_images(result, deck_dir=DECK_DIR, *, allow_partial=False):
         card["image"] = image
     if images:
         result["deck"] = "deck-v0.1"
+    if not missing and images and result.get("spread") in SPREADS:
+        codes = [Path(image["path"]).stem + ("r" if image["rotation_degrees"] else "")
+                 for _, image in images]
+        result["spread_url"] = ("https://tarot-notes.pages.dev/#v1/" +
+                                result["spread"] + "/" + ".".join(codes))
     if missing:
         result["visual_warning"] = "牌图缺失或校验失败，已保留原结果。涉及 " + "、".join(missing)
     return result
