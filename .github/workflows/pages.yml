@@ -1,0 +1,101 @@
+name: Tarot Notes Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check CLI, images, Pages handler and web app
+        run: |
+          python -m pip install Pillow==13.0.0
+          python -m unittest discover -s tests -v
+          python plugin/build_pages.py
+          node plugin/test_web.mjs
+          mkdir release
+          cp plugin/build/Tarot-Pages-MCP.zip .github/pages/package*.json release/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarot-pages
+          path: release/
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+
+  deploy:
+    name: Publish tarot-notes
+    needs: check
+    if: github.repository == 'daman-ovo-0404/tarot-skill' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: tarot-notes-production
+      url: https://tarot-notes.pages.dev/
+    concurrency:
+      group: tarot-notes-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarot-pages
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the tested Pages bundle
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          unzip -q Tarot-Pages-MCP.zip -d site
+          test -s site/_worker.js && test -s site/_routes.json && test -s site/index.html
+          test "$(find site/deck -type f -name '*.jpg' | wc -l)" -eq 78
+      - name: Prevent an older run from replacing a newer commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Upload to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Pages token}"
+          ./node_modules/.bin/wrangler pages deploy site --project-name=tarot-notes \
+            --branch=main --commit-hash="$GITHUB_SHA" --no-bundle
+      - name: Verify public web app and MCP
+        run: |
+          origin=https://tarot-notes.pages.dev
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 20 -A 'tarot-notes-verify/1.2.0' "$origin/app.js?v=$GITHUB_SHA" -o live.js &&
+               cmp -s site/app.js live.js &&
+               curl -fsS --max-time 20 -A 'tarot-notes-verify/1.2.0' "$origin/mcp" -H 'Content-Type: application/json' \
+                 -H 'Accept: application/json, text/event-stream' \
+                 -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tarot_draw","arguments":{"spread":"single"}}}' \
+                 -o draw.json &&
+               jq -e '.result.structuredContent | (.cards | length == 1) and (.spread_url | startswith("https://tarot-notes.pages.dev/#v1/single/"))' draw.json >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

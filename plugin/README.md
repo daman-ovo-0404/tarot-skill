@@ -34,7 +34,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 ## 发布到 Cloudflare Pages
 
-本项目使用 Direct Upload。将 `build/Tarot-Pages-MCP.zip` 上传到已有的 `tarot-notes` Pages 项目即可同时更新网站和 MCP。提交 Git 代码本身不会改动线上网站。不要用本目录的 `wrangler deploy` 替代 Pages 发布，该命令会部署另一套 Python Worker。
+本项目使用 Direct Upload，由 [GitHub Actions](../.github/workflows/pages.yml) 自动发布。向主分支发起 PR 会运行测试并打包。更新原仓库的 `main` 后，测试通过才会发布到现有的 `tarot-notes` Pages 项目，再检查线上脚本和一次单牌代抽。也可以在 [Actions](https://github.com/daman-ovo-0404/tarot-skill/actions/workflows/pages.yml) 选择 `main` 手动运行。旧提交无法覆盖更新的主分支。
+
+部署任务使用仅允许 `main` 的 GitHub 环境 `tarot-notes-production`。将 `CLOUDFLARE_ACCOUNT_ID` 和仅授予目标账户 Cloudflare Pages 编辑权限的 `CLOUDFLARE_API_TOKEN` 存为环境密钥。该权限覆盖账户内的 Pages 项目。工作流只在上传步骤读取这两项，发布目标固定为 `tarot-notes`。如需在自己的仓库部署，请同时修改仓库限制、项目名、生产分支、环境和站点地址。
+
+手动发布时可将 `build/Tarot-Pages-MCP.zip` 上传到同一个 Pages 项目。工作流会先解压，再用 `wrangler pages deploy` 一起发布网页、牌组和 MCP。请勿直接在本目录执行 `wrangler deploy`，该命令会部署另一套 Python Worker。
 
 首次自建时，在 Pages 生产环境中添加加密变量 `TAROT_SECRET`，使用至少 32 个随机字节的十六进制编码，设置后重新部署。此密钥只留在服务端。更换密钥会使尚未翻开的牌局失效。不要将环境文件、密钥、私人提问或抽牌记录提交到仓库。
 
