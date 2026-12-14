@@ -1,11 +1,211 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塔罗手记 · Tarot Notes</title>
-<style>body{background:#211931;color:#f9f0e0;margin:8vh auto;max-width:680px;padding:0 6vw 8vh;font:17px/1.85 system-ui}a,h2,small{color:#f7d895}h1{font-family:serif;font-size:2.5em;margin:0}h2{font-size:1.15em;margin:2em 0 .25em}p{margin:.55em 0}img{width:31%;border-radius:6px}section{display:flex;justify-content:space-between;margin:2em 0}nav{display:flex;gap:1em;flex-wrap:wrap}</style>
-<small>TAROT NOTES　/　塔罗手记</small><h1>从一张牌，聊到你自己。</h1>
-<p>想换个工作方向，又有点犹豫？在 ChatGPT 里说「用三牌阵陪我想想，我自己选数字」。等洗牌完成，从 1 到 78 选三个不同的数字。你可以先看画，也可以直接聊聊画里最吸引你的细节。</p>
-<section><img src="/deck/major-00.jpg" alt="愚者"><img src="/deck/major-18.jpg" alt="月亮"><img src="/deck/major-17.jpg" alt="星星"></section>
-<nav><a href="#privacy">隐私说明</a><a href="#terms">使用条款</a><a href="#support">支持</a><a href="https://github.com/daman-ovo-0404/tarot-skill">GitHub</a></nav>
-<h2 id="privacy">隐私说明</h2><p>插件工具仅需牌阵类型、随机会话编号、校验码和选牌数字，用于固定牌序、校验和翻牌。问题和解读留在聊天中。请勿把姓名、联系方式、健康资料或其他个人信息填进工具参数。</p>
-<p>服务端在请求期间处理参数，不设用户数据库，不记录请求正文，不向广告商提供数据。会话编号一小时后失效。拥有编号和校验码的人在有效期内可翻看这副牌，请勿公开分享。开发者无法从数据库恢复牌局。</p>
-<p>Cloudflare 提供计算和图片托管，会处理 IP 地址和请求元数据。聊天、工具结果和网络安全日志分别按 <a href="https://openai.com/policies/privacy-policy/">OpenAI</a> 和 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> 的政策保留。你可停止调用、移除插件或使用聊天平台的数据控件管理记录。</p>
-<h2 id="terms">使用条款</h2><p>供娱乐、创作与自我反思。牌面无法预测结果，也不能代替专业意见。自选牌局超时后需重新征得同意才能洗牌。代码按 MIT 许可发布。牌图仅获授权随本插件分发及展示，其他权利保留。</p>
-<h2 id="support">支持与隐私联系</h2><p>由 daman-ovo-0404 维护。请在 <a href="https://github.com/daman-ovo-0404/tarot-skill/issues">项目反馈页</a>提交问题。页面公开可见，请删除聊天内容、会话编号及个人信息。</p></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1330" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/touch.png" />
+    <meta name="apple-mobile-web-app-title" content="塔罗手记" />
+    <title>塔罗手记 · Tarot Notes</title>
+    <meta
+      name="description"
+      content="在星空下洗牌，亲手翻开你的塔罗。78 张插画、六种牌阵，支持数字选牌、牌义手记、海报保存和 ChatGPT 解读。"
+    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="back.webp" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="star" viewBox="0 0 24 24">
+          <path
+            d="M12 0C13.6 9.6 14.4 10.4 24 12C14.4 13.6 13.6 14.4 12 24C10.4 14.4 9.6 13.6 0 12C9.6 10.4 10.4 9.6 12 0"
+            fill="currentColor"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 40 40">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M21 2a18 18 0 1 0 16 27A16.1 16.1 0 0 1 21 2"
+          />
+          <path
+            d="m29 5 1.4 7 5-3-3.7 4.7L40 15l-8.3 1.2 3.8 4.9-5.2-3.3L29 25l-1.2-7.2-5.4 3.3 3.9-4.9L18 15l8.3-1.3L22.4 9l5.3 3z"
+            fill="currentColor"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="wave" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10.4" />
+          <path d="M5.5 11v2m3.2-5v8M12 5v14m3.3-10v6m3.2-4v2" />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <path d="M2.5 12a9.5 9.5 0 1 1 2.2 6M1 9l1.5 3.5L6 11m6-5v6l4 2.5" />
+        </symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path
+            d="M9.2 9a2.9 2.9 0 1 1 4.7 2.3c-1.1.9-1.9 1.1-1.9 2.9m0 3v.3"
+          />
+        </symbol>
+        <symbol id="pencil" viewBox="0 0 24 24">
+          <path
+            d="M3 21l1.1-5L17.6 2.5a1.3 1.3 0 0 1 1.8 0l2.1 2.1a1.3 1.3 0 0 1 0 1.8L8 19.9zM15 5l4 4M4.2 16l3.9 3.9"
+          />
+        </symbol>
+        <symbol id="prev" viewBox="0 0 24 24">
+          <path d="M15.6 3.8 8 12l7.6 8.2" />
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24">
+          <path d="M8.4 3.8 16 12l-7.6 8.2" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24">
+          <path d="m5 5 14 14M5 19 19 5" />
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M15 5V3H4v13h1" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="sky" aria-hidden="true"></div>
+    <header>
+      <button class="brand" data-do="home" aria-label="塔罗手记首页">
+        <svg><use href="#moon" /></svg>塔罗手记<span>TAROT NOTES</span>
+      </button>
+      <nav aria-label="工具">
+        <button data-do="audio" aria-label="音效" aria-pressed="false">
+          <svg><use href="#wave" /></svg><span>声音</span><small>off</small>
+        </button>
+        <i></i>
+        <button data-do="history" aria-label="抽牌记录">
+          <svg><use href="#clock" /></svg><span>抽牌记录</span>
+        </button>
+        <button data-do="help" aria-label="使用帮助">
+          <svg><use href="#help" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="home">
+        <div class="intro">
+          <h1>心中所问，牌中所见</h1>
+          <p>静心想一个问题，选择你的牌阵</p>
+          <label class="input"
+            ><svg><use href="#pencil" /></svg
+            ><input
+              id="question"
+              type="text"
+              maxlength="180"
+              placeholder="写下你的问题（选填）"
+              autocomplete="off"
+              aria-label="写下你的问题（选填）"
+          /></label>
+        </div>
+        <div class="stage">
+          <svg class="orbit" viewBox="0 0 800 260" aria-hidden="true">
+            <ellipse cx="400" cy="130" rx="373" ry="74" stroke-width=".8" />
+            <use href="#star" x="64" y="53" width="18" height="18" />
+            <use href="#star" x="73" y="159" width="19" height="19" />
+            <use href="#star" x="725" y="88" width="18" height="18" />
+            <use href="#star" x="695" y="195" width="9" height="9" />
+          </svg>
+          <button class="fan" aria-label="选择牌阵" data-do="spreads">
+            <img alt="" src="back.webp" /><img alt="" src="back.webp" /><img
+              alt=""
+              src="back.webp"
+            />
+          </button>
+        </div>
+        <div class="select">
+          <div class="chooser">
+            <button data-do="prev" aria-label="上一个牌阵">
+              <svg><use href="#prev" /></svg></button
+            ><button data-do="spreads" id="spread">三牌阵</button
+            ><button data-do="next" aria-label="下一个牌阵">
+              <svg><use href="#next" /></svg>
+            </button>
+          </div>
+          <p id="positions" aria-live="polite">过去　·　现在　·　未来</p>
+        </div>
+        <div class="home-actions">
+          <button class="cta" data-do="prepare">
+            <svg><use href="#star" /></svg><span>开始洗牌</span
+            ><svg><use href="#star" /></svg>
+          </button>
+          <button class="link" data-do="auto">帮我代抽</button>
+        </div>
+      </section>
+      <section id="choose" class="screen" hidden>
+        <button class="back" data-do="home">
+          <svg><use href="#prev" /></svg>返回
+        </button>
+        <h1 id="select-title"></h1>
+        <p id="step" aria-live="polite"></p>
+        <div class="choice-row">
+          <div id="slots"></div>
+          <button data-do="manual" class="manual">
+            <svg><use href="#pencil" /></svg>输入数字
+          </button>
+        </div>
+        <div id="numbers" aria-label="从 1 到 78 选牌"></div>
+        <div class="pick-footer">
+          <button class="cta" data-do="reveal" disabled>确认选牌</button
+          ><button data-do="proof" class="check"></button>
+        </div>
+      </section>
+      <section id="result" class="screen" hidden>
+        <button class="back" data-do="home">
+          <svg><use href="#prev" /></svg>首页
+        </button>
+        <h1></h1>
+        <p id="topic"></p>
+        <div id="spread-result"></div>
+        <p aria-live="polite" id="reveal-info"></p>
+        <div id="after" hidden>
+          <div class="row">
+            <button class="cta" data-do="prompt">
+              <svg><use href="#star" /></svg>交给 ChatGPT 解读
+            </button>
+            <button class="outline" data-do="poster">
+              <svg><use href="#download" /></svg>保存牌阵
+            </button>
+          </div>
+          <div class="row muted">
+            <button data-do="save">收藏到记录</button>·<button data-do="proof">
+              抽牌凭证</button
+            >·<button data-do="reset">再抽一次</button>
+          </div>
+        </div>
+        <button id="flipall" data-do="flipall" class="cta">全部翻开</button>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialog-title">
+      <div class="panel">
+        <button aria-label="关闭" data-do="close" class="close">
+          <svg><use href="#close" /></svg>
+        </button>
+        <h2 id="dialog-title"></h2>
+        <div id="content"></div>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>请启用 JavaScript 后再洗牌。</noscript>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "塔罗手记 · Tarot Notes",
+  "short_name": "塔罗手记",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1330",
+  "theme_color": "#0d1330",
+  "icons": [
+    { "src": "/touch.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

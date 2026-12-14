@@ -1,4 +1,14 @@
-# Tarot Notes · ChatGPT plugin
+# Tarot Notes · Web app and ChatGPT plugin
+
+## [塔罗手记 · Open the web app](https://tarot-notes.pages.dev/)
+
+Pick a spread, enter an optional question and choose a numbered or automatic draw. Tap any flipped card for its artwork and reflections. Save a poster or copy the prepared reading text to a chat of your choice. You can add the site to your phone’s home screen. An internet connection is required for the site and artwork.
+
+The web app checks server results against the draw algorithm. If the service is unavailable when starting a new draw, it can shuffle on-device with Web Crypto. It never replaces an existing server shuffle on a failed reveal. Questions stay in the browser. Saving a reading explicitly stores its question and cards in local storage for that browser. The poster omits the question by default. ChatGPT only sees the text you choose to send.
+
+After running `python3 build_pages.py`, run `node test_web.mjs` with Node 22.12 or newer to check the six spreads, replay, service failure, invalid input and all 156 card interpretations.
+
+## ChatGPT plugin
 
 Development branch. This plugin combines the bundled deck with a stateless, anonymous Cloudflare Python Worker. It provides three MCP tools over HTTP. The first version supports numbered picks in chat. A clickable widget is not included.
 
@@ -6,7 +16,7 @@ Development branch. This plugin combines the bundled deck with a stateless, anon
 
 From this directory run `python3 generate.py` on Python 3.10+ after each source update. This verifies the 78 image hashes, copies the art and prepares Python modules from the same engine as the CLI. Use Wrangler 4.173.1 with Node 22+ or Workers Builds with this directory as root, that build command and `npx wrangler@4.173.1 deploy` as deploy command. Configure a Worker secret named TAROT_SECRET with at least 32 random bytes encoded as hex. Use the dashboard or Wrangler secret input, never Git. Until configured, calls return 503. Rotating the secret invalidates pending deals.
 
-The public root serves product details, terms, support and privacy information. For domain verification add the exact portal challenge at public/.well-known/openai-apps-challenge and redeploy. Configure rate limits and review Cloudflare logging before public launch.
+The public root serves the interactive website. The help menu includes terms, support and privacy information. For domain verification add the exact portal challenge at public/.well-known/openai-apps-challenge and redeploy. Configure rate limits and review Cloudflare logging before public launch.
 
 ## Package and verify
 

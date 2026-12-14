@@ -15,5 +15,11 @@ for key in ('TOOLS','CARDS','SPREADS','ART'):
 with zipfile.ZipFile(dest/'Tarot-Pages-MCP.zip','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('_worker.js',js)
     z.writestr('_routes.json',json.dumps({'version':1,'include':['/mcp'],'exclude':[]}))
-    for p in [Path('public/index.html'),Path('public/icon.svg'),*sorted(Path('public/deck').glob('*.jpg'))]:
-        z.write(p,p.relative_to('public'))
+    public = Path("public")
+    for name in ("index.html", "icon.svg", "manifest.webmanifest", "touch.png",
+                 "app.js", "engine.js", "meanings.js", "share.js", "site.css",
+                 "lake.webp", "night.webp", "back.webp"):
+        z.write(public / name, name)
+    for card in json.loads(Path("../assets/deck-v0.1/manifest.json").read_text())["cards"]:
+        path = Path("deck") / card["path"]
+        z.write(public / path, path)
