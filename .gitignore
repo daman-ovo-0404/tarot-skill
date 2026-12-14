@@ -1,0 +1,12 @@
+# Local Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local configuration and example command outputs
+.env
+.env.*
+!.env.example
+.dev.vars
+/receipt.json
+/spread.jpg
