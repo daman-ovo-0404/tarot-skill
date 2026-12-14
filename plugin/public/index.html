@@ -6,14 +6,14 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0d1330" />
+    <meta name="theme-color" content="#c6d0cc" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/touch.png" />
     <meta name="apple-mobile-web-app-title" content="塔罗手记" />
     <title>塔罗手记 · Tarot Notes</title>
     <meta
       name="description"
-      content="在星空下洗牌，亲手翻开你的塔罗。78 张插画、六种牌阵，支持数字选牌、牌义手记、海报保存和 ChatGPT 解读。"
+      content="在雾湖边洗牌，亲手翻开你的塔罗。78 张插画、六种牌阵，支持数字选牌、牌义手记、海报保存和 ChatGPT 解读。"
     />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="back.webp" />
@@ -84,7 +84,12 @@
         </symbol>
       </defs>
     </svg>
-    <div id="sky" aria-hidden="true"></div>
+    <div id="sky" aria-hidden="true">
+      <div class="horizon"></div>
+      <div class="sun"></div>
+      <div class="veil"></div>
+      <div class="glint"></div>
+    </div>
     <header>
       <button class="brand" data-do="home" aria-label="塔罗手记首页">
         <svg><use href="#moon" /></svg>塔罗手记<span>TAROT NOTES</span>
@@ -101,12 +106,15 @@
           <svg><use href="#help" /></svg>
         </button>
       </nav>
+      <div class="rule" aria-hidden="true">
+        <svg><use href="#star" /></svg>
+      </div>
     </header>
     <main>
       <section id="home">
         <div class="intro">
           <h1>心中所问，牌中所见</h1>
-          <p>静心想一个问题，选择你的牌阵</p>
+          <p>静下心来，想一件你在意的事</p>
           <label class="input"
             ><svg><use href="#pencil" /></svg
             ><input
@@ -119,13 +127,33 @@
           /></label>
         </div>
         <div class="stage">
-          <svg class="orbit" viewBox="0 0 800 260" aria-hidden="true">
-            <ellipse cx="400" cy="130" rx="373" ry="74" stroke-width=".8" />
-            <use href="#star" x="64" y="53" width="18" height="18" />
-            <use href="#star" x="73" y="159" width="19" height="19" />
-            <use href="#star" x="725" y="88" width="18" height="18" />
-            <use href="#star" x="695" y="195" width="9" height="9" />
+          <svg class="orbit" viewBox="0 0 320 218" aria-hidden="true">
+            <defs>
+              <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#9d6e42" />
+                <stop offset=".65" stop-color="#c99556" />
+                <stop offset="1" stop-color="#dec492" stop-opacity=".1" />
+              </linearGradient>
+              <g id="arc-unit" stroke="currentColor" stroke-width=".8">
+                <path d="M160 15v9m0 63v46" />
+                <circle cx="160" cy="20" r="1.8" fill="currentColor" />
+              </g>
+            </defs>
+            <path
+              d="M30 150a130 130 0 0 1 260 0"
+              stroke="url(#brass)"
+              stroke-width="1"
+            />
+            <g class="ticks"></g>
+            <g class="lunette" fill="currentColor" stroke="none">
+              <use href="#star" x="153" y="2" width="14" height="22" />
+              <path d="M136 45a24.2 24.2 0 0 0 48 0a25.1 25.1 0 1 1-48 0" />
+              <circle cx="160" cy="32" r="1.65" />
+            </g>
           </svg>
+          <div class="water" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
           <button class="fan" aria-label="选择牌阵" data-do="spreads">
             <img alt="" src="back.webp" /><img alt="" src="back.webp" /><img
               alt=""
@@ -159,10 +187,13 @@
         <h1 id="select-title"></h1>
         <p id="step" aria-live="polite"></p>
         <div class="choice-row">
-          <div id="slots"></div>
           <button data-do="manual" class="manual">
             <svg><use href="#pencil" /></svg>输入数字
           </button>
+        </div>
+        <div id="slots"></div>
+        <div class="rule" aria-hidden="true">
+          <svg><use href="#star" /></svg>
         </div>
         <div id="numbers" aria-label="从 1 到 78 选牌"></div>
         <div class="pick-footer">
@@ -177,6 +208,9 @@
         <h1></h1>
         <p id="topic"></p>
         <div id="spread-result"></div>
+        <div class="rule" aria-hidden="true">
+          <svg><use href="#star" /></svg>
+        </div>
         <p aria-live="polite" id="reveal-info"></p>
         <div id="after" hidden>
           <div class="row">
@@ -186,11 +220,12 @@
             <button class="outline" data-do="poster">
               <svg><use href="#download" /></svg>保存牌阵
             </button>
+            <button class="outline" data-do="save">收藏到记录</button>
           </div>
           <div class="row muted">
-            <button data-do="save">收藏到记录</button>·<button data-do="proof">
-              抽牌凭证</button
-            >·<button data-do="reset">再抽一次</button>
+            <button data-do="proof">抽牌凭证</button>·<button data-do="reset">
+              再抽一次
+            </button>
           </div>
         </div>
         <button id="flipall" data-do="flipall" class="cta">全部翻开</button>
@@ -202,6 +237,9 @@
           <svg><use href="#close" /></svg>
         </button>
         <h2 id="dialog-title"></h2>
+        <div class="rule" aria-hidden="true">
+          <svg><use href="#star" /></svg>
+        </div>
         <div id="content"></div>
       </div>
     </dialog>

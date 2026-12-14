@@ -72,6 +72,51 @@ let audio = null,
   posterURL,
   posterBlob,
   posterCount = 0;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const ticks = $(".ticks");
+for (let i = -7; i <= 7; i++) {
+  const mark = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  mark.setAttribute("href", "#arc-unit");
+  mark.setAttribute("transform", "rotate(" + i * 12 + " 160 150)");
+  ticks.append(mark);
+  const ray = document.createElementNS(mark.namespaceURI, "path");
+  ray.setAttribute("d", "M160 67v61");
+  ray.setAttribute("transform", "rotate(" + (i * 12 + 6) + " 160 150)");
+  ray.setAttribute("opacity", ".74");
+  ticks.append(ray);
+}
+function pulseLight() {
+  if (reduced.matches || !Element.prototype.animate) return;
+  $(".glint").animate(
+    [
+      { opacity: 0.1 },
+      { opacity: 1, transform: "scale(1.8,1.18)", offset: 0.46 },
+      { opacity: 0.5 },
+    ],
+    { duration: 1400, easing: "ease-out" },
+  );
+}
+function placeNumber(n) {
+  if (reduced.matches || !Element.prototype.animate) return;
+  const target = $('#slots [data-n="' + n + '"]');
+  const start = $('#numbers [data-n="' + n + '"]').getBoundingClientRect();
+  const dest = target.getBoundingClientRect();
+  if (dest.bottom < 0) return;
+  const x = start.left + start.width / 2 - dest.left - dest.width / 2;
+  const y = start.top + start.height / 2 - dest.top - dest.height / 2;
+  target.animate(
+    [
+      {
+        transform:
+          "translate(" + x + "px," + y + "px) scale(.54) rotate(-9deg)",
+        opacity: 0.68,
+      },
+      { transform: "translate(0,-4px) scale(1.04) rotate(2deg)", offset: 0.8 },
+      { transform: "none" },
+    ],
+    { duration: 435, easing: "cubic-bezier(.24,.58,.27,1)" },
+  );
+}
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const chime = (tone = 0) => {
   if (!audio || !sound) return;
@@ -124,6 +169,7 @@ dlg.onclose = () => {
 function go(s) {
   if (dlg.open) close();
   screen = s;
+  document.body.classList.remove("unveiled");
   document.body.classList.toggle("inner", s !== "home");
   $$("main>section").forEach((el) => (el.hidden = el.id !== s));
   scrollTo(0, 0);
@@ -160,6 +206,7 @@ function select(i) {
       );
     })
     .join("");
+  pulseLight();
   fan.setAttribute("aria-label", title + "，点击更换牌阵");
 }
 function startOver(clear = false) {
@@ -192,13 +239,15 @@ async function begin(auto) {
   const label = byAction("prepare").querySelector("span");
   label.textContent = auto ? "正在抽牌…" : "正在洗牌…";
   fan.classList.add("loading");
+  pulseLight();
   topic.readOnly = true;
   const startTime = Date.now();
   try {
     const data = await (auto
       ? draw(spreads[idx][0])
       : prepare(spreads[idx][0]));
-    await wait(Math.max(0, 800 - (Date.now() - startTime)));
+    if (!reduced.matches)
+      await wait(Math.max(0, 1030 - (Date.now() - startTime)));
     if (auto) {
       result(data);
       return;
@@ -216,6 +265,9 @@ async function begin(auto) {
         (i + 1) +
         "</button>",
     ).join("");
+    $$("#numbers button").forEach((el, i) =>
+      el.style.setProperty("--delay", Math.floor(i / 8) * 21 + "ms"),
+    );
     $(".check").textContent =
       (data.local ? "本地洗牌" : "洗牌校验码") +
       " · " +
@@ -243,23 +295,35 @@ function updatePicks() {
         " 张，下一张看「" +
         prepared.positions[n] +
         "」";
-  $("#slots").innerHTML = prepared.positions
-    .map(
-      (pos, i) =>
-        "<button " +
-        (picks[i]
-          ? 'data-do="pick" data-n="' +
-            picks[i] +
-            '" aria-label="取消 ' +
-            pos +
-            " " +
-            picks[i] +
-            '"'
-          : "disabled") +
+  const slots = $("#slots");
+  slots.dataset.size = max;
+  slots.toggleAttribute("data-many", max > 5);
+  slots.innerHTML = prepared.positions
+    .map((pos, i) => {
+      const value = picks[i];
+      const attr = value
+        ? 'data-do="pick" data-n="' +
+          value +
+          '" aria-label="取消 ' +
+          esc(pos) +
+          " " +
+          value +
+          '"'
+        : 'disabled aria-label="' +
+          esc(pos) +
+          ' 待选" class="' +
+          (n === i ? "next" : "") +
+          '"';
+      return (
+        "<label><button " +
+        attr +
         ">" +
-        (picks[i] || "·") +
-        "</button>",
-    )
+        (value || i + 1) +
+        "</button><span>" +
+        esc(pos) +
+        "</span></label>"
+      );
+    })
     .join("");
   for (const b of $$("#numbers button")) {
     const slot = picks.indexOf(+b.dataset.n);
@@ -334,7 +398,57 @@ async function confirm() {
     busy = false;
   }
 }
+// Move each numbered position into its place in the new spread. The parent
+// carries the motion, leaving each card free to flip while it settles.
+function dealFrom(origins) {
+  if (!origins.length) return;
+  const targets = $$(".tarot").map((button) => ({
+    button,
+    rect: button.querySelector(".tile").getBoundingClientRect(),
+  }));
+  targets.forEach(({ button, rect }, i) => {
+    const from = origins[i] ?? origins[0];
+    if (rect.top >= innerHeight) return;
+    const scale = Math.min(0.96, Math.max(0.23, from.width / rect.width));
+    const x = from.left + from.width / 2 - rect.left - rect.width / 2;
+    const y = Math.max(
+      -rect.top,
+      from.top + from.height / 2 - rect.top - rect.height / 2,
+    );
+    button.animate(
+      [
+        {
+          transform:
+            "translate(" +
+            x +
+            "px," +
+            y +
+            "px) scale(" +
+            scale +
+            ") rotate(" +
+            ((i % 3) - 1) * 5 +
+            "deg)",
+          opacity: 0,
+        },
+        { opacity: 1, offset: 0.28 },
+        { transform: "none", opacity: 1 },
+      ],
+      {
+        duration: 630,
+        delay: Math.min(i, 6) * 61,
+        easing: "cubic-bezier(.22,.7,.2,1)",
+        fill: "backwards",
+      },
+    );
+  });
+}
 function result(data, historyEntry) {
+  const origins =
+    historyEntry || reduced.matches || !Element.prototype.animate
+      ? []
+      : $$(screen === "choose" ? "#slots button" : ".fan img:last-child").map(
+          (el) => el.getBoundingClientRect(),
+        );
   receipt = data;
   stamp = historyEntry?.time || Date.now();
   opened.clear();
@@ -371,9 +485,10 @@ function result(data, historyEntry) {
   $("#after").hidden = true;
   $("#reveal-info").textContent = "轻点牌背翻开，再点牌面查看牌义";
   go("result");
-  if (historyEntry) data.cards.forEach((_, i) => flip(i));
+  dealFrom(origins);
+  if (historyEntry) data.cards.forEach((_, i) => flip(i, true));
 }
-function flip(i) {
+function flip(i, restored = false) {
   const c = receipt.cards[i];
   if (opened.has(i)) {
     detail(i);
@@ -382,6 +497,8 @@ function flip(i) {
   opened.add(i);
   const b = $$(".tarot")[i];
   b.classList.add("open");
+  if (!restored && (!busy || opened.size === receipt.cards.length))
+    pulseLight();
   b.setAttribute(
     "aria-label",
     "查看" + c.position + "，" + c.card + c.orientation,
@@ -389,6 +506,7 @@ function flip(i) {
   b.querySelector("em").innerHTML =
     esc(pretty(c.card)) + " <small>" + esc(c.orientation) + "</small>";
   if (opened.size === receipt.cards.length) {
+    document.body.classList.add("unveiled");
     $("#flipall").hidden = true;
     $("#after").hidden = false;
     $("#reveal-info").textContent = "轻点任意牌面，查看画面与牌义";
@@ -684,6 +802,7 @@ const actions = {
     else if (picks.length < prepared.count) picks.push(n);
     else return notice("已选齐，先点一个号码取消选择。");
     updatePicks();
+    if (picks.includes(n)) placeNumber(n);
   },
   proof,
   reveal: confirm,
@@ -694,8 +813,7 @@ const actions = {
       if (!opened.has(i)) {
         flip(i);
         chime(i % 5);
-        if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-          await wait(118);
+        if (!reduced.matches) await wait(118);
       }
     busy = false;
   },
@@ -754,7 +872,17 @@ fan.ontouchstart = (e) => {
   startY = e.touches[0].clientY;
   swiped = false;
 };
+fan.ontouchmove = (e) => {
+  if (busy || reduced.matches || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - startX;
+  const dy = e.touches[0].clientY - startY;
+  if (Math.abs(dy) > Math.abs(dx)) return;
+  const t = Math.max(-1, Math.min(1, dx / 115));
+  fan.style.transform = "translateX(" + t * 22 + "px) rotate(" + t * 5 + "deg)";
+};
+fan.ontouchcancel = () => fan.style.removeProperty("transform");
 fan.ontouchend = (e) => {
+  fan.style.removeProperty("transform");
   const delta = e.changedTouches[0].clientX - startX;
   if (
     !busy &&
