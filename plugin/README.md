@@ -17,3 +17,7 @@ Before review, confirm the developer identity, category, URLs, art rights and da
 ## Session behavior
 
 Commitment selects the original pick-v1 deck with its orientations. A keyed digest derives a seed from the public spread, UTC timestamp and a random nonce. No database is used. For one hour the same session can be replayed with the same or different picks. This is not a single-use or competitive draw. Never use it for wagers. Only send the requested indices. No question is needed. The code is MIT licensed. The illustrations may be distributed and displayed with this plugin only. Other rights reserved.
+
+## Current production deployment — Cloudflare Pages
+
+The public endpoint is https://tarot-notes.pages.dev/mcp. The Pages deployment uses pages.js and the original CLI's data via build_pages.py. The Python Worker above is an alternative target only. From plugin/ run `python3 build_pages.py`, then upload build/Tarot-Pages-MCP.zip to the existing tarot-notes Pages project. Keep TAROT_SECRET encrypted in the production environment and redeploy after changing it. Direct Upload does not sync Git commits. For verification add the portal challenge at .well-known/openai-apps-challenge in the Pages ZIP. Rebuild the plugin using `python3 package_plugin.py https://tarot-notes.pages.dev`. Test with `python3 verify.py https://tarot-notes.pages.dev/mcp`.
