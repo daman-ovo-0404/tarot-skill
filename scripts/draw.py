@@ -107,6 +107,8 @@ def _card_image(card, entry, deck_dir):
         raise ValueError(f"Card artwork checksum mismatch: {card['card']}")
     image = {
         "path": str(image_path),
+        "original_url": ("https://raw.githubusercontent.com/daman-ovo-0404/"
+                         "tarot-skill/v1.1.0/assets/deck-v0.1/" + image_path.name),
         "rotation_degrees": 180 if card["orientation"] == "逆位" else 0,
     }
     # Older manifests still provide usable artwork without a description.

@@ -9,7 +9,7 @@
   <img src="assets/deck-v0.1/major-19.jpg" width="22%" alt="太阳">
 </p>
 
-**v1.1.0** · [版本发布页](https://github.com/daman-ovo-0404/tarot-skill/releases) · [使用规则](SKILL.md) · [牌阵说明](references/spreads.md)
+**v1.1.1** · [版本发布页](https://github.com/daman-ovo-0404/tarot-skill/releases) · [使用规则](SKILL.md) · [牌阵说明](references/spreads.md)
 
 ## 从一句话开始
 
@@ -39,7 +39,7 @@ python3 scripts/draw.py --spread single --mode uniform --seed 3 --time-factor mo
 
 ## 安装
 
-从 [Releases](https://github.com/daman-ovo-0404/tarot-skill/releases) 下载本版 Source code (zip) 并解压，或克隆仓库。使用 Python 3.8+，只依赖标准库。进入含有 `SKILL.md` 的目录，按所用 Agent 选择安装位置。
+从 [Releases](https://github.com/daman-ovo-0404/tarot-skill/releases) 下载本版 Source code (zip) 并解压，或克隆仓库。使用 Python 3.8+，抽牌只依赖标准库，合图另需 Pillow ≥ 9.1。进入含有 `SKILL.md` 的目录，按所用 Agent 选择安装位置。
 
 ```bash
 # 示例使用 Claude Code。Cursor 可将目标改为 "$HOME/.cursor/skills/tarot"。
@@ -110,7 +110,17 @@ python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor ni
 
 自动抽牌、`reveal` 和 `replay` 默认附上这副牌的原图信息。只有洗牌阶段的 `prepare` 保持牌面朝下。说「只要文字」或给抽牌命令加 `--deck text`，就可以关闭牌图和视觉解读。
 
-- **展示**　脚本校验 JPEG 的 SHA-256，在 JSON 中返回 `image.path`、`image.rotation_degrees` 和 `image.description`。客户端按牌阵顺序展示，正位 0°，逆位 180°。终端只打印 JSON，展示能力取决于客户端。
+- **展示**　v1.1.1 默认由 Agent 在本地合图并直接展示。原图通过 SHA-256 校验，合图已处理逆位。手机内联加载失败时可打开附件，最后可使用 JSON 的 `image.original_url` 查看正放原图（固定使用 v1.1.0 的同一副牌）。运行时无需访问 GitHub。
+- **排版**　支持六种牌阵。凯尔特十字的核心与交叉并排，避免遮挡。系统有 Noto CJK、苹方或微软雅黑时显示中文，否则显示编号与 UP / REV，配合回复文字阅读。
+
+```bash
+python3 -m pip install "Pillow>=9.1"
+python3 scripts/draw.py --spread three --mode uniform > receipt.json
+python3 scripts/render.py receipt.json spread.jpg
+```
+
+已有抽牌结果时只运行最后一行。自选牌保存 reveal 或 replay 的完整视觉 JSON 即可，prepare 不生成图片。请把含问题和种子的 JSON 保存在私有目录。合图仅含牌面及位置标签。
+
 - **解读**　Agent 会从实际牌面挑选与问题有关的细节，区分画面观察、意象联想和传统牌义。你也可以告诉它第一眼看到了什么。若模型无法直接读图，可使用 78 张牌各自的正放原画描述，并注明来源。
 - **缺图**　图片缺失或校验失败时，`visual_warning` 提示受影响的部分。保留能显示的图片和本次抽到的全部牌，不重抽。客户端不能显示图片时可改用文字描述。
 
