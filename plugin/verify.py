@@ -7,8 +7,12 @@ def rpc(method,params,notification=False):
     msg=dict(jsonrpc='2.0',method=method,params=params)
     if not notification:
         msg['id']=42
-    req=Request(sys.argv[1],json.dumps(msg).encode(),{'Content-Type':'application/json','Accept':'application/json, text/event-stream'})
-    with urlopen(req,timeout=10) as f:
+    req = Request(sys.argv[1], json.dumps(msg).encode(), headers={
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, text/event-stream',
+        'User-Agent': 'tarot-notes-verify/1.2.0',
+    })
+    with urlopen(req, timeout=45) as f:
         if notification:
             assert f.status==202
             return
