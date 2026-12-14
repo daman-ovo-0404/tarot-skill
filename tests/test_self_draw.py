@@ -76,13 +76,21 @@ class PickTests(unittest.TestCase):
             self.assertFalse({"seed", "cards", "deck"} & receipt.keys())
             common = ["--commitment", receipt["commitment"], "--picks"]
             run("reveal", *common, "1", "1", "78", success=False)
-            common.extend(["1", "13", "78", "--deck", "visual"])
+            common.extend(["1", "13", "78"])
             result = run("reveal", *common)
             self.assertEqual(result["picks"], [1, 13, 78])
             run("reveal", *common, success=False)
             replay = run("replay", "--seed", str(result["seed"]), "--time-factor", "night",
                          "--spread", "three", *common)
             self.assertEqual(result, replay)
+            self.assertEqual(result["deck"], "deck-v0.1")
+            self.assertTrue(all(c["image"]["description"] for c in result["cards"]))
+            plain = run("replay", "--seed", str(result["seed"]), "--time-factor", "night",
+                        "--spread", "three", *common, "--deck", "text")
+            result.pop("deck")
+            for card in result["cards"]:
+                card.pop("image")
+            self.assertEqual(plain, result)
 
     def test_fixed_slot_distribution(self):
         trials = 6000

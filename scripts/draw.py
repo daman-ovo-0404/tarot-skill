@@ -96,29 +96,58 @@ def draw_cards(spread_key, question="", seed=None, time_factor=None, *, mode=Non
     return result
 
 
-
 DECK_DIR = Path(__file__).resolve().parent.parent / "assets" / "deck-v0.1"
 
 
-def attach_card_images(result, deck_dir=DECK_DIR):
-    """Attach local artwork paths without changing the random draw."""
+def _card_image(card, entry, deck_dir):
+    image_path = (deck_dir / entry["path"]).resolve()
+    if image_path.parent != deck_dir or not image_path.is_file():
+        raise ValueError(f"Card artwork missing: {card['card']}")
+    if hashlib.sha256(image_path.read_bytes()).hexdigest() != entry["sha256"]:
+        raise ValueError(f"Card artwork checksum mismatch: {card['card']}")
+    image = {
+        "path": str(image_path),
+        "rotation_degrees": 180 if card["orientation"] == "逆位" else 0,
+    }
+    # Older manifests still provide usable artwork without a description.
+    if isinstance(entry.get("description"), str) and entry["description"].strip():
+        image["description"] = entry["description"]
+    return image
+
+
+def attach_card_images(result, deck_dir=DECK_DIR, *, allow_partial=False):
+    """Verify artwork after drawing. The CLI can keep other cards if one file fails."""
     deck_dir = Path(deck_dir).resolve()
     manifest = json.loads((deck_dir / "manifest.json").read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("cards"), list):
+        raise ValueError("Invalid deck manifest")
     entries = {entry["engine_key"]: entry for entry in manifest["cards"]}
     if len(manifest["cards"]) != len(CARDS) or set(entries) != set(CARDS):
         raise ValueError("Deck manifest must match all 78 tarot engine keys")
+    images, missing = [], []
     for card in result["cards"]:
-        entry = entries[card["card"]]
-        image_path = (deck_dir / entry["path"]).resolve()
-        if image_path.parent != deck_dir or not image_path.is_file():
-            raise ValueError(f"Card artwork missing: {card['card']}")
-        if hashlib.sha256(image_path.read_bytes()).hexdigest() != entry["sha256"]:
-            raise ValueError(f"Card artwork checksum mismatch: {card['card']}")
-        card["image"] = {
-            "path": str(image_path),
-            "rotation_degrees": 180 if card["orientation"] == "逆位" else 0,
-        }
-    result["deck"] = "deck-v0.1"
+        try:
+            images.append((card, _card_image(card, entries[card["card"]], deck_dir)))
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+            if not allow_partial:
+                raise
+            missing.append(card["card"])
+    for card, image in images:
+        card["image"] = image
+    if images:
+        result["deck"] = "deck-v0.1"
+    if missing:
+        result["visual_warning"] = "牌图缺失或校验失败，已保留原结果。涉及 " + "、".join(missing)
+    return result
+
+
+def apply_deck(result, deck):
+    """Keep the original draw and replay metadata even if the deck is unavailable."""
+    if deck == "visual":
+        try:
+            attach_card_images(result, allow_partial=True)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+            result["visual_warning"] = "无法读取或校验牌图清单，已保留原抽牌结果。"
     return result
 
 
@@ -130,16 +159,14 @@ def main():
     parser.add_argument("--time-factor", choices=TIME)
     parser.add_argument("--mode", choices=MODES,
                         help="uniform: equal cards, limited: 1.15x major on key positions, "
-                             "legacy: original weights (omitting --mode also keeps the old JSON)")
+                             "legacy: original weights (default when --mode is omitted)")
     parser.add_argument("--json-only", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--deck", choices=("text", "visual"), default="text", help="visual: include bundled card image paths")
+    parser.add_argument("--deck", choices=("text", "visual"),
+                        help="visual (default): include verified images and descriptions. text: omit artwork")
     args = parser.parse_args()
     result = draw_cards(args.spread, args.question, args.seed, args.time_factor, mode=args.mode)
-    if args.deck == "visual":
-        try:
-            attach_card_images(result)
-        except (OSError, ValueError, KeyError) as exc:
-            parser.error(f"Visual deck unavailable: {exc}. Use --deck text to draw without artwork.")
+    # Preserve old --json-only callers. An explicit --deck takes precedence.
+    apply_deck(result, args.deck or ("text" if args.json_only else "visual"))
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

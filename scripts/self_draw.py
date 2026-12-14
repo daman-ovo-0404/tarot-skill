@@ -91,7 +91,8 @@ def main():
         sub.add_argument("--commitment", required=True)
         sub.add_argument("--picks", type=int, nargs="+", required=True)
         sub.add_argument("--question", default="")
-        sub.add_argument("--deck", choices=("text", "visual"), default="text")
+        sub.add_argument("--deck", choices=("text", "visual"), default="visual",
+                         help="visual (default): include verified images and descriptions. text: omit artwork")
     args = parser.parse_args()
     path = None
     try:
@@ -108,8 +109,7 @@ def main():
             else:
                 state = dict(spread=args.spread, seed=args.seed, time_factor=args.time_factor)
             result = reveal(**state, commitment=args.commitment, picks=args.picks, question=args.question)
-            if args.deck == "visual":
-                draw.attach_card_images(result)
+            draw.apply_deck(result, args.deck)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
         if path is not None:
             path.unlink()

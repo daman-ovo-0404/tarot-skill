@@ -1,6 +1,6 @@
 # 🔮 Tarot Skill
 
-一个能用中文解读塔罗牌的 Agent Skill。你可以让它代抽，也可以等它洗好 78 张牌，自己选数字。支持六种牌阵、正逆位、牌面展示和结果回放。
+一个能用中文解读塔罗牌的 Agent Skill。你可以让它代抽，也可以等它洗好 78 张牌，自己选数字。支持六种牌阵。翻牌后先看图，再从画面细节和传统牌义两方面解读。
 
 <p align="center">
   <img src="assets/deck-v0.1/major-00.jpg" width="22%" alt="愚者">
@@ -9,15 +9,33 @@
   <img src="assets/deck-v0.1/major-19.jpg" width="22%" alt="太阳">
 </p>
 
-**v1.0.0** · [版本发布页](https://github.com/daman-ovo-0404/tarot-skill/releases) · [使用规则](SKILL.md) · [牌阵说明](references/spreads.md)
+**v1.1.0** · [版本发布页](https://github.com/daman-ovo-0404/tarot-skill/releases) · [使用规则](SKILL.md) · [牌阵说明](references/spreads.md)
 
 ## 从一句话开始
 
-> 最近想换一个工作方向，想看看我在犹豫什么。用三牌阵，我想自己抽，也想看牌面。
+> 最近想换一个工作方向，想看看我在犹豫什么。用三牌阵，我想自己抽。
 
 Skill 会先洗牌并给出校验码，等你选 3 个不重复的数字。比如回复 `17、3、52`，就依次翻开第 17、3、52 张，放在过去、现在、未来三个位置。抽走一张后，剩余牌的编号不变。
 
 直接说「帮我抽一张今天的指引」也可以。自动抽牌默认从剩余牌中等概率抽取。解读会结合你的问题、牌位和相邻牌，给出具体可尝试的行动，不按大牌比例断言人生转折。
+
+## 一张「月亮」，两种读法
+
+<img src="assets/deck-v0.1/major-18.jpg" width="215" alt="月亮正位，两道石壁之间悬着满月，白袍人手边亮着一盏红灯笼。">
+
+假如你问「我想换个工作方向，为什么迟迟没迈出第一步？」
+
+> **画面里**，满月几乎占满两道石壁之间的天空。雾里的白袍人手边，还有一盏很小的红灯笼。
+>
+> **按传统牌义**，月亮常与不确定、想象和难以辨清的感受有关。
+>
+> **那盏灯让我想到**，你也许在等整条路都看清了才肯出发。要是眼下只需要看清下一步，这周能不能先约一位做这份工作的人，聊聊对方普通的一天？
+
+这张牌可用下面的命令复现。文字展示的是一种读法，每次解读会随问题和你注意到的细节变化。
+
+```bash
+python3 scripts/draw.py --spread single --mode uniform --seed 3 --time-factor morning
+```
 
 ## 安装
 
@@ -54,7 +72,7 @@ python3 scripts/self_draw.py prepare --spread three
 将下面的校验码替换成上一步的值，按用户给出的顺序输入数字。编号范围是 1–78，数量与牌阵张数一致。
 
 ```bash
-python3 scripts/self_draw.py reveal --commitment "<完整校验码>" --picks 17 3 52 --deck visual
+python3 scripts/self_draw.py reveal --commitment "<完整校验码>" --picks 17 3 52
 ```
 
 - **选号前**，`pick-v1` 已经固定全部牌序和朝向。每张牌独立决定正逆，各 50%，不受时段和牌位影响。
@@ -72,8 +90,8 @@ python3 scripts/self_draw.py replay --spread three --seed 123 --time-factor nigh
 
 ```bash
 python3 scripts/draw.py --spread single --mode uniform
-python3 scripts/draw.py --spread three --mode uniform --question "事业方向" --deck visual
-python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor night
+python3 scripts/draw.py --spread three --mode uniform --question "事业方向"
+python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor night --deck text
 ```
 
 | 自动模式 | 牌面抽取规则 | 时段影响 |
@@ -84,13 +102,19 @@ python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor ni
 
 三种自动模式都无放回，正位概率一般为 60%，部分牌位为 70%。[牌阵定义](scripts/draw.py) 中每个位置的第一个数字标记关键位，第二个数字标记正位加成。自选抽牌另用独立的 50% 正位概率。
 
-**升级注意**　Skill 会显式传 `--mode uniform`。直接运行旧命令时，省略 `--mode` 或调用 Python 函数时省略 `mode`，仍使用原加权规则和原 JSON 字段。显式指定模式时结果会附上 `mode`。
+**升级注意**　Skill 自动抽牌会显式传 `--mode uniform`。脚本省略 `--mode` 时仍用原加权算法。自 v1.1.0 起，命令行默认增加图片信息。依赖旧文字 JSON 的调用请加 `--deck text`，原有 `--json-only` 调用也保留文字输出，显式 `--deck` 优先。Python 的 `draw_cards()` 和 `reveal()` 仍只返回抽牌数据。
 
-回放请保留牌阵、模式、完整整数种子和原时段。旧记录没有模式时照旧省略。时段按运行机器的本地时间划分，06–11 时为 `morning`，12–17 时为 `afternoon`，其余为 `night`。本版修复了凌晨归类，回放旧记录时仍传入当时保存的值，包括凌晨的 `afternoon`。显式种子不受问题措辞影响。
+回放请保留牌阵、模式、完整整数种子和原时段。旧记录没有模式时照旧省略。时段按运行机器的本地时间划分，06–11 时为 `morning`，12–17 时为 `afternoon`，其余为 `night`。回放旧记录时仍传入当时保存的值，包括凌晨的 `afternoon`。显式种子不受问题措辞影响。
 
-## 视觉牌面与许可
+## 牌图、解读与纯文字模式
 
-自动抽牌、`reveal` 和 `replay` 均可加 `--deck visual`。脚本校验对应文件的 SHA-256 后，在 JSON 中返回本地绝对路径 `image.path` 和旋转角度 `image.rotation_degrees`。正位为 0°，逆位为 180°。图片由客户端展示，不改变抽牌结果。
+自动抽牌、`reveal` 和 `replay` 默认附上这副牌的原图信息。只有洗牌阶段的 `prepare` 保持牌面朝下。说「只要文字」或给抽牌命令加 `--deck text`，就可以关闭牌图和视觉解读。
+
+- **展示**　脚本校验 JPEG 的 SHA-256，在 JSON 中返回 `image.path`、`image.rotation_degrees` 和 `image.description`。客户端按牌阵顺序展示，正位 0°，逆位 180°。终端只打印 JSON，展示能力取决于客户端。
+- **解读**　Agent 会从实际牌面挑选与问题有关的细节，区分画面观察、意象联想和传统牌义。你也可以告诉它第一眼看到了什么。若模型无法直接读图，可使用 78 张牌各自的正放原画描述，并注明来源。
+- **缺图**　图片缺失或校验失败时，`visual_warning` 提示受影响的部分。保留能显示的图片和本次抽到的全部牌，不重抽。客户端不能显示图片时可改用文字描述。
+
+## 许可
 
 代码使用 [MIT 许可](LICENSE)。仓库内置 78 张 768 × 1152 JPEG，另有 [deck-v0.1 高清 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1)。视觉素材单独授权，许可尚未最终确定。
 
@@ -102,4 +126,4 @@ python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor ni
 python3 -m unittest discover -s tests -v
 ```
 
-测试覆盖时段边界、抽样分布、旧记录回放、自选校验、固定编号、牌图完整性和正逆位旋转。解读规则见 [牌义框架](references/cards.md)、[牌间关系](references/card-relations.md) 和 [经典组合](references/combinations.md)。
+测试覆盖时段边界、抽样分布、旧记录回放、自选校验、固定编号、默认图文输出、逐张画面描述、缺图回退和正逆位旋转。解读规则见 [牌义框架](references/cards.md)、[牌间关系](references/card-relations.md) 和 [经典组合](references/combinations.md)。

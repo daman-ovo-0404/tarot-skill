@@ -1,7 +1,7 @@
 ---
 name: tarot
 description: |
-  Use when the user asks for tarot/塔罗/占卜/抽牌/牌阵/每日一牌/运势/感情、事业、决策指引. Provide Chinese tarot readings with scripted random draws, upright/reversed cards, agency-first advice, and safety boundaries.
+  Use when the user asks for tarot/塔罗/占卜/抽牌/牌阵/每日一牌/运势/感情、事业、决策指引. Show the drawn artwork by default. Give Chinese readings grounded in the actual imagery, card meanings and user context. Preserve user agency and safety boundaries.
 ---
 
 # Tarot 塔罗占卜
@@ -11,7 +11,7 @@ description: |
 ## 必守规则
 
 - 模糊问题先确认主题；可问锚点：“最近一周你做了或回避了什么具体的事？”有锚点必须回扣。
-- 自动抽牌用 `scripts/draw.py`，用户自选用 `scripts/self_draw.py`。禁止凭感觉选牌。翻牌后必须展示 `seed`、`time_factor`、`mode`（旧记录无此字段时标为 `legacy`）。
+- 自动抽牌用 `scripts/draw.py`，用户自选用 `scripts/self_draw.py`。禁止凭感觉选牌。翻牌后先展示实际抽中的牌图，再做解读。用户要求纯文字时加 `--deck text`。必须展示 `seed`、`time_factor`、`mode`（旧记录无此字段时标为 `legacy`）。
 - 主权归用户：不用“你一定会”；结尾提醒“牌显示的是当下能量，你的选择随时可以改变走向”。
 - 反巴纳姆：建议必须具体到时间/动作，避免“注意沟通、保持平衡、相信直觉、一切都会好”。
 - 不做医疗、法律、投资买卖、重大人生决定；明确自伤表达时暂停占卜，建议联系当地紧急服务/可信任的人，或中国心理援助热线 400-161-9995。
@@ -32,7 +32,7 @@ description: |
 ```bash
 python3 scripts/draw.py --spread three --mode uniform --question "<问题>"
 ```
-复现时照抄原牌阵、模式、种子和时段。旧记录没有模式时省略 `--mode`，沿用原算法及 JSON 字段。旧记录即使在凌晨抽取，也传回当时记录的时段。
+复现时照抄原牌阵、模式、种子和时段。旧记录没有模式时省略 `--mode`，沿用原算法。需要原文字 JSON 时另加 `--deck text`。旧记录即使在凌晨抽取，也传回当时记录的时段。
 ```bash
 python3 scripts/draw.py --spread three --mode uniform --seed 123 --time-factor night --question "<问题>"
 ```
@@ -48,23 +48,22 @@ python3 scripts/self_draw.py reveal --commitment "<校验码>" --picks 17 3 52 -
 ```
 
 4. 牌背编号固定，取走后不顺移。不排序、不重抽。数量不符、越界或重复时，指出需修正的编号，保留原校验码。若会话丢失或校验失败，明确告知用户，征得同意后才能重新洗牌。跨时段仍按洗牌时的记录翻牌。
-5. 翻牌后展示原顺序 `picks`、校验码、`mode`、`seed` 与 `time_factor`。重放用 `replay`，照抄原参数。即使图片展示失败也只重放同一副牌。
+5. 翻牌后展示原顺序 `picks`、校验码、`mode`、`seed` 与 `time_factor`。重放用 `replay`，照抄原参数。图片展示失败也保留本次结果，不再洗牌或重复执行 reveal。
 
 ```bash
 python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-factor "<原时段>" --commitment "<校验码>" --picks 17 3 52
 ```
 
-## 可选牌面模式（deck-v0.1）
+## 先展示牌面，再读画面
 
-用户希望看牌面时，在自动抽牌、自己抽的 reveal 或 replay 命令后加 `--deck visual`；默认 `--deck text` 保持原工作流。
+自动抽牌、`reveal`、`replay` 默认使用 `--deck visual`。不要提前展示 `prepare` 的牌面。抽取完成后，在同一条回复中先展示整组牌，再给解读。除非用户想先自行感受，无需等用户回复。
 
-```bash
-python3 scripts/draw.py --spread three --mode uniform --question "<问题>" --deck visual
-```
+1. 按返回顺序展示每张牌的实际图片，标明位置、牌名、正逆位。用客户端支持的图片或附件方式嵌入 `image.path`，避免只贴文件路径。按 `image.rotation_degrees` 渲染一次，逆位为 180°。无法旋转时用原图并明确写「逆位，原图正放」。不要用其他版本的牌图替换。
+2. 能看图时，读取抽中的原画。每张选一个与问题有关的可见细节，例如光源、留白、视线、物件间的距离。先说看见了什么，再把由此产生的联想接到牌位和用户的具体经历，最后结合传统牌义及正逆位说明一种可能的理解。不要把联想当成事实，也不要虚构画面里没有的传统符号。
+3. `image.description` 描述原图正放时的构图。若只能读到描述，注明「依据随牌画面描述」再引用，不声称亲眼看过。逆位按牌义和问题理解，别把旋转造成的上下颠倒解释成额外征兆。用户分享第一眼注意到的细节时，优先顺着那个细节探索。
+4. 多张牌可以比较光线、动作或距离的呼应与变化，再联系牌间关系。画面与常见牌义有张力时，允许两种理解并存，不强行归为吉凶。也可以问「你第一眼注意到了什么？」
 
-脚本会为每张随机抽出的牌返回 `image.path`（真实的本地图像绝对路径）与 `image.rotation_degrees`（正位 0、逆位 180）。不会改变牌序、概率、seed、time_factor 或 mode。读取这些图片，不要再次选牌。若平台支持展示图片，应按牌阵顺序展示实际抽中的牌面，并按旋转角度渲染；如果无法旋转，显示原图并明确标注逆位。
-
-只把这些图作为随机抽牌的可选展示输出，解读仍严格遵循下文原有牌义、透镜、牌间关系及安全规则。不必将图像作为新的解读依据，也不要求模型读取图像。平台无法直接展示图像时，说明限制并保留正常文本输出。
+**显示受限时**，若客户端不能嵌入本地图片，可用 `image.path` 的文件名提供原图链接（例如[月亮](https://github.com/daman-ovo-0404/tarot-skill/blob/v1.1.0/assets/deck-v0.1/major-18.jpg)），并标明正逆位。不要公开本地绝对路径。若返回 `visual_warning`，保留其他已验证的牌图，对没有图片和描述的牌只按文字牌义解读。用户明确要求纯文字时完全跳过图像和画面联想。任何情况下都不因图片问题改变本次抽牌。
 
 ## 解读
 
@@ -80,9 +79,9 @@ python3 scripts/draw.py --spread three --mode uniform --question "<问题>" --de
 ## 输出
 
 中文，温暖但清醒，emoji 适量：
-1. 整体能量概览
-2. 牌阵展示：位置、牌名、正逆位、seed、time_factor、mode
-3. 逐牌解读：关键词、透镜解读、深层讯息
+1. 先展示牌阵图片，按顺序标明位置、牌名、正逆位，附回放参数。
+2. 用一句话概括这组牌与提问的联系。
+3. 逐牌解读，区分画面观察、意象联想和传统牌义，回扣问题。纯文字时只用牌义和牌位。
 4. 牌间关系分析（单张跳过）
 5. 综合解读：起点、张力、转折、出口、回响
 6. 3-4 字能量总结词
