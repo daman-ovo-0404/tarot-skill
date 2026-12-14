@@ -19,11 +19,16 @@ class VisualDeckTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), c["sha256"])
 
     def test_visual_mode_does_not_change_draw(self):
+        for mode in (None, *draw.MODES):
+            with self.subTest(mode=mode):
+                self.check_visual_mode(mode)
+
+    def check_visual_mode(self, mode):
         for spread in draw.SPREADS:
             for factor in draw.TIME:
                 for seed in range(30):
-                    plain = draw.draw_cards(spread, seed=seed, time_factor=factor)
-                    visual = draw.attach_card_images(draw.draw_cards(spread, seed=seed, time_factor=factor))
+                    plain = draw.draw_cards(spread, seed=seed, time_factor=factor, mode=mode)
+                    visual = draw.attach_card_images(draw.draw_cards(spread, seed=seed, time_factor=factor, mode=mode))
                     self.assertEqual(visual.pop("deck"), "deck-v0.1")
                     for c in visual["cards"]:
                         image = c.pop("image")

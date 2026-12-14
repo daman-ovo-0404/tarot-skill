@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""塔罗抽牌：加权、无重复、可复现 JSON。"""
+"""塔罗抽牌：无放回、可选权重、可复现 JSON。"""
 
 import argparse, hashlib, json, os, random, time
 from datetime import datetime
@@ -32,6 +32,8 @@ SPREADS = {
     ),
 }
 TIME = {"morning": ("火", "风"), "afternoon": ("水", "土"), "night": ("major",)}
+MODES = ("uniform", "limited", "legacy")
+LIMITED_MAJOR_WEIGHT = 1.15
 
 
 def make_seed(question=""):
@@ -41,7 +43,11 @@ def make_seed(question=""):
 
 def get_time_factor(hour=None):
     h = datetime.now().hour if hour is None else hour
-    return "morning" if 6 <= h < 12 else "afternoon" if h < 18 else "night"
+    if 6 <= h < 12:
+        return "morning"
+    if 12 <= h < 18:
+        return "afternoon"
+    return "night"
 
 
 def weight(card, key, boosted):
@@ -51,14 +57,24 @@ def weight(card, key, boosted):
     return base * (1.08 if hit else 1.0)
 
 
-def draw_cards(spread_key, question="", seed=None, time_factor=None):
+def draw_cards(spread_key, question="", seed=None, time_factor=None, *, mode=None):
+    """Omitting mode preserves the original weighted API and JSON contract."""
+    if mode is not None and mode not in MODES:
+        raise ValueError(f"Unknown draw mode: {mode}")
     spread_name, raw = SPREADS[spread_key]
     final_seed = make_seed(question) if seed is None else seed
     final_factor = get_time_factor() if time_factor is None else time_factor
     rng, pool, boosted, cards = random.Random(final_seed), list(CARDS), TIME[final_factor], []
     for item in raw.split("|"):
         name, key, upright = item.split(",")
-        picked = rng.choices(pool, weights=[weight(c, key, boosted) for c in pool], k=1)[0]
+        # One selection and one orientation RNG call per position, in that order.
+        if mode is None or mode == "legacy":
+            weights = [weight(c, key, boosted) for c in pool]
+        elif mode == "limited" and key == "1":
+            weights = [LIMITED_MAJOR_WEIGHT if c in MAJORS else 1.0 for c in pool]
+        else:
+            weights = None
+        picked = rng.choices(pool, weights=weights, k=1)[0]
         pool.remove(picked)
         card = {
             "position": name,
@@ -67,7 +83,7 @@ def draw_cards(spread_key, question="", seed=None, time_factor=None):
             "is_major": picked in MAJORS,
         }
         cards.append(card)
-    return {
+    result = {
         "seed": final_seed,
         "spread": spread_key,
         "spread_name": spread_name,
@@ -75,6 +91,9 @@ def draw_cards(spread_key, question="", seed=None, time_factor=None):
         "time_factor": final_factor,
         "cards": cards,
     }
+    if mode is not None:
+        result["mode"] = mode
+    return result
 
 
 
@@ -109,10 +128,13 @@ def main():
     parser.add_argument("--question", default="")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--time-factor", choices=TIME)
+    parser.add_argument("--mode", choices=MODES,
+                        help="uniform: equal cards, limited: 1.15x major on key positions, "
+                             "legacy: original weights (omitting --mode also keeps the old JSON)")
     parser.add_argument("--json-only", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--deck", choices=("text", "visual"), default="text", help="visual: include bundled card image paths")
     args = parser.parse_args()
-    result = draw_cards(args.spread, args.question, args.seed, args.time_factor)
+    result = draw_cards(args.spread, args.question, args.seed, args.time_factor, mode=args.mode)
     if args.deck == "visual":
         try:
             attach_card_images(result)

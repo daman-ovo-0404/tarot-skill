@@ -11,7 +11,7 @@ description: |
 ## 必守规则
 
 - 模糊问题先确认主题；可问锚点：“最近一周你做了或回避了什么具体的事？”有锚点必须回扣。
-- 必须先运行 `scripts/draw.py` 抽牌，禁止凭感觉选牌。输出中必须展示 `seed` 和 `time_factor`。
+- 自动抽牌用 `scripts/draw.py`，用户自选用 `scripts/self_draw.py`。禁止凭感觉选牌。翻牌后必须展示 `seed`、`time_factor`、`mode`（旧记录无此字段时标为 `legacy`）。
 - 主权归用户：不用“你一定会”；结尾提醒“牌显示的是当下能量，你的选择随时可以改变走向”。
 - 反巴纳姆：建议必须具体到时间/动作，避免“注意沟通、保持平衡、相信直觉、一切都会好”。
 - 不做医疗、法律、投资买卖、重大人生决定；明确自伤表达时暂停占卜，建议联系当地紧急服务/可信任的人，或中国心理援助热线 400-161-9995。
@@ -20,24 +20,49 @@ description: |
 
 推荐牌阵：`single` 今日/简单问题；`three` 通用/关系/决策；`diamond` 卡住的决策；`moon` 月度周期；`horseshoe` 时间线；`celtic` 复杂局面。位置见 `references/spreads.md`。
 
-在技能目录运行抽牌：
+明确要自己抽、选数字或模拟线下抽牌时，走下方「自己抽」流程。用户要你代抽或未要求自选时，直接自动抽。确认主题和牌阵时可以顺带说明「你也可以自己选数字」。
+
+## 自动抽牌
+
+自动抽牌默认显式使用 `--mode uniform`，78 张等概率无放回。只有用户要求时才改用 `limited`（仅关键位大牌权重 1.15 倍）或 `legacy`（原牌位及时段权重）。选定模式后只抽一次，不因牌面或比例重抽。
+
+三种模式沿用原正逆位设置。一般牌位正位概率 60%，三牌阵未来、五牌阵建议、马蹄形建议与结果、凯尔特十字结果为 70%。时段按运行机器本地时间，06:00 至 12:00 为 morning，12:00 至 18:00 为 afternoon，其余为 night，各段含起点、不含终点。仅 legacy 用时段调整权重。
+
+在技能目录运行抽牌
 ```bash
-python3 scripts/draw.py --spread three --question "<问题>"
+python3 scripts/draw.py --spread three --mode uniform --question "<问题>"
 ```
-复现同一次结果需同时带 `seed` 与 `time_factor`：
+复现时照抄原牌阵、模式、种子和时段。旧记录没有模式时省略 `--mode`，沿用原算法及 JSON 字段。旧记录即使在凌晨抽取，也传回当时记录的时段。
 ```bash
-python3 scripts/draw.py --spread three --seed 123 --time-factor night --question "<问题>"
+python3 scripts/draw.py --spread three --mode uniform --seed 123 --time-factor night --question "<问题>"
+```
+
+## 自己抽 · 先洗牌，再选数字
+
+1. 先确定牌阵，通常为三牌阵。只运行一次 `python3 scripts/self_draw.py prepare --spread three`（按需改牌阵）。它按 `pick-v1` 均匀洗好 78 张牌，每张独立决定正逆，各 50%。时段只记录，不按位置调权。此时只显示牌阵、顺序、完整 `commitment`（校验码）和选数提示，不翻牌、不解读、不显示种子。
+2. 例如「牌洗好了。从 1 到 78 选三个不重复的数字，按你想翻开的顺序发给我。第一张看过去，第二张看现在，第三张看未来。」附上校验码并停下，等用户选。其他牌阵按返回的 `count` 和 `positions` 提示。用户只给了一部分就保留顺序，等补齐再翻。不要替用户填数。
+3. 将数字按原顺序转为空格分隔的整数。在同一执行环境把上一步完整校验码代入下例。示范数字仅说明格式，实际只能使用用户给的编号。
+
+```bash
+python3 scripts/self_draw.py reveal --commitment "<校验码>" --picks 17 3 52 --question "<问题>"
+```
+
+4. 牌背编号固定，取走后不顺移。不排序、不重抽。数量不符、越界或重复时，指出需修正的编号，保留原校验码。若会话丢失或校验失败，明确告知用户，征得同意后才能重新洗牌。跨时段仍按洗牌时的记录翻牌。
+5. 翻牌后展示原顺序 `picks`、校验码、`mode`、`seed` 与 `time_factor`。重放用 `replay`，照抄原参数。即使图片展示失败也只重放同一副牌。
+
+```bash
+python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-factor "<原时段>" --commitment "<校验码>" --picks 17 3 52
 ```
 
 ## 可选牌面模式（deck-v0.1）
 
-用户希望看牌面时，使用同一抽牌命令并加 `--deck visual`；默认 `--deck text` 保持原工作流。
+用户希望看牌面时，在自动抽牌、自己抽的 reveal 或 replay 命令后加 `--deck visual`；默认 `--deck text` 保持原工作流。
 
 ```bash
-python3 scripts/draw.py --spread three --question "<问题>" --deck visual
+python3 scripts/draw.py --spread three --mode uniform --question "<问题>" --deck visual
 ```
 
-脚本会为每张随机抽出的牌返回 `image.path`（真实的本地图像绝对路径）与 `image.rotation_degrees`（正位 0、逆位 180）。不会改变牌序、概率、seed 或 time_factor。读取这些图片，不要再次选牌。若平台支持展示图片，应按牌阵顺序展示实际抽中的牌面，并按旋转角度渲染；如果无法旋转，显示原图并明确标注逆位。
+脚本会为每张随机抽出的牌返回 `image.path`（真实的本地图像绝对路径）与 `image.rotation_degrees`（正位 0、逆位 180）。不会改变牌序、概率、seed、time_factor 或 mode。读取这些图片，不要再次选牌。若平台支持展示图片，应按牌阵顺序展示实际抽中的牌面，并按旋转角度渲染；如果无法旋转，显示原图并明确标注逆位。
 
 只把这些图作为随机抽牌的可选展示输出，解读仍严格遵循下文原有牌义、透镜、牌间关系及安全规则。不必将图像作为新的解读依据，也不要求模型读取图像。平台无法直接展示图像时，说明限制并保留正常文本输出。
 
@@ -46,8 +71,8 @@ python3 scripts/draw.py --spread three --question "<问题>" --deck visual
 逐牌选 1-2 个透镜：镜子=当前状态；窗户=盲点/潜意识；门=行动；锚=固定信念。牌义纪律见 `references/cards.md`。
 
 多牌必须做牌间关系：
-- 花色/元素分布：3+ 同花色为主导；缺席花色可提示被忽视的能量。
-- 大阿卡纳比例：>50% 重大转折；30-50% 命运与选择并存；<30% 日常选择主导，综合解读里要强调主动权。
+- 花色只统计小阿卡纳，元素另计。可说明哪一花色重复出现，结合问题找具体联系。短阵常缺花色，长阵常有三张同花色，不据此单独推断忽视或主导。
+- 大阿卡纳用张数和位置描述。把重复主题与用户的具体经历核对，避免按比例断言重大转折、命运强弱，或把加权位置和正逆位倾向当作额外证据。
 - 相邻牌标注 `因果/对话/递进/转折`，并给来源：A1 愚人之旅、A2 数字旅程、A3 牌性、B1 对位牌、B2 宫廷牌、B3 数字共振、经典组合。速查见 `references/card-relations.md`、`references/combinations.md`。
 
 综合解读按“起点 -> 张力 -> 转折 -> 出口 -> 回响”。出口必须是本周可执行动作，如“今天 15:00 前发那条消息”。
@@ -56,7 +81,7 @@ python3 scripts/draw.py --spread three --question "<问题>" --deck visual
 
 中文，温暖但清醒，emoji 适量：
 1. 整体能量概览
-2. 牌阵展示：位置、牌名、正逆位、seed、time_factor
+2. 牌阵展示：位置、牌名、正逆位、seed、time_factor、mode
 3. 逐牌解读：关键词、透镜解读、深层讯息
 4. 牌间关系分析（单张跳过）
 5. 综合解读：起点、张力、转折、出口、回响
