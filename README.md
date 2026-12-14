@@ -1,107 +1,105 @@
 # 🔮 Tarot Skill
 
-AI 塔罗占卜 Agent Skill，为 Cursor / Claude Code / OpenClaw 等 AI agent 提供专业级塔罗解读能力。
+一个能用中文解读塔罗牌的 Agent Skill。你可以让它代抽，也可以等它洗好 78 张牌，自己选数字。支持六种牌阵、正逆位、牌面展示和结果回放。
 
-## 特性
+<p align="center">
+  <img src="assets/deck-v0.1/major-00.jpg" width="22%" alt="愚者">
+  <img src="assets/deck-v0.1/major-17.jpg" width="22%" alt="星星">
+  <img src="assets/deck-v0.1/major-18.jpg" width="22%" alt="月亮">
+  <img src="assets/deck-v0.1/major-19.jpg" width="22%" alt="太阳">
+</p>
 
-- **78 张完整牌义**：韦特 + 托特 + 现代心理塔罗三大系统融合，每张大阿卡纳含心理原型与托特视角
-- **可选原创视觉牌面**：内置 78 张抽象电影感牌图，可随随机抽牌输出对应图片与旋转角度，不改变抽牌逻辑。
-- **6 种牌阵**：单张 / 三牌阵 / 五牌阵 / 月亮牌阵 / 马蹄形 / 凯尔特十字
-- **牌间关系理论体系**：愚人之旅 / 数字旅程 / 牌性（Elemental Dignities）/ 对位牌 / 宫廷牌关系网 / 生命之树，覆盖所有可能的牌对组合
-- **可复现抽牌**：`scripts/draw.py` 用系统随机字节、时间与问题生成种子，再由 Python `random.Random` 无放回抽牌。支持均匀、有限权重与旧版模式。
-- **解读方法论**：四维透镜模型 / 牌间关系推理 / 叙事弧串联 / 反巴纳姆检验
-- **语言约束与安全边界**：禁用巴纳姆废话清单、自伤信号处理协议
+**v1.0.0** · [版本发布页](https://github.com/daman-ovo-0404/tarot-skill/releases) · [使用规则](SKILL.md) · [牌阵说明](references/spreads.md)
 
-## 文件结构
+## 从一句话开始
 
-```
-SKILL.md                        # 主技能文档（工作流 + 解读方法论 + 输出格式）
-references/
-  cards.md                      # 78 张牌义（~1100 行）
-  card-relations.md             # 牌间关系理论体系（6 套理论 / 2 层架构）
-  combinations.md               # 经典牌间组合 + 花色集中/密度规则
-  spreads.md                    # 6 种牌阵布局与解读顺序
-assets/deck-v0.1/               # 78 张优化 JPEG + 可校验映射
-scripts/
-  draw.py                       # 可复现抽牌脚本（Python 3）
-  self_draw.py                  # 固定牌背编号自选、翻牌与回放
-```
+> 最近想换一个工作方向，想看看我在犹豫什么。用三牌阵，我想自己抽，也想看牌面。
 
-## 快速使用
+Skill 会先洗牌并给出校验码，等你选 3 个不重复的数字。比如回复 `17、3、52`，就依次翻开第 17、3、52 张，放在过去、现在、未来三个位置。抽走一张后，剩余牌的编号不变。
 
-### 作为 Agent Skill 安装
+直接说「帮我抽一张今天的指引」也可以。自动抽牌默认从剩余牌中等概率抽取。解读会结合你的问题、牌位和相邻牌，给出具体可尝试的行动，不按大牌比例断言人生转折。
 
-将本仓库内容放入 agent 的 skills 目录：
+## 安装
+
+从 [Releases](https://github.com/daman-ovo-0404/tarot-skill/releases) 下载本版 Source code (zip) 并解压，或克隆仓库。使用 Python 3.8+，只依赖标准库。进入含有 `SKILL.md` 的目录，按所用 Agent 选择安装位置。
 
 ```bash
-# Cursor
-cp -r . ~/.cursor/skills/tarot/
-
-# Claude Code
-cp -r . ~/.claude/skills/tarot/
-
-# OpenClaw agents
-cp -r . ~/.agents/skills/tarot/
+# 示例使用 Claude Code。Cursor 可将目标改为 "$HOME/.cursor/skills/tarot"。
+DEST="$HOME/.claude/skills/tarot"
+mkdir -p "$DEST"
+cp -R SKILL.md scripts references assets "$DEST/"
 ```
 
-### 抽牌脚本
+其他支持 Agent Skills 的客户端可将同样的文件放入各自的技能目录。更新已有安装时，先备份本地改动，再一起更新脚本、说明和素材。客户端须能执行 Python，自选抽牌还需要在两轮对话间保留同一临时目录。
 
-```bash
-# 单张今日指引
-python3 scripts/draw.py --mode uniform --spread single
+## 选择牌阵
 
-# 三牌阵 + 问题
-python3 scripts/draw.py --mode uniform --spread three --question "事业方向"
+| 参数 | 张数 | 牌位或主题 |
+| --- | ---: | --- |
+| `single` | 1 | 当前指引 |
+| `three` | 3 | 过去、现在、未来 |
+| `moon` | 4 | 新月、上弦、满月、下弦 |
+| `diamond` | 5 | 核心、根源、阻力、潜力、建议 |
+| `horseshoe` | 7 | 时间线、外部影响、建议与结果 |
+| `celtic` | 10 | 凯尔特十字，适合梳理复杂局面 |
 
-# 凯尔特十字
-python3 scripts/draw.py --mode uniform --spread celtic --question "感情"
+## 自己抽牌
 
-# 指定种子复现
-python3 scripts/draw.py --mode uniform --spread three --question "事业" --seed 42 --time-factor night
-```
-
-Skill 默认显式传 `--mode uniform`。各模式仅调整牌面抽样，正位概率均沿用原牌位设置（一般 60%，标记位 70%）。
-
-| 模式 | 大阿卡纳相对权重 | 时段影响 |
-| --- | --- | --- |
-| `uniform` | 所有剩余牌等概率 | 仅记录 |
-| `limited` | 关键位 1.15，其余 1 | 仅记录 |
-| `legacy` | 关键位 60/28，其余 1 | 早晨火风、午后水土、夜间大牌再乘 1.08 |
-
-关键位是 `SPREADS` 中每个位置的第一个数字标记，第二个数字独立控制正位概率。时段用运行机器本地小时，06–11 为 morning，12–17 为 afternoon，18–23 和 00–05 为 night。显式 `--time-factor` 优先。
-
-复现请保留牌阵、模式、原始整数种子和时段。问题随结果返回，显式给定种子后不会再参与随机过程。新命令显式传模式时，结果包含 `mode`。为兼容旧调用，CLI 省略 `--mode` 或 Python `draw_cards` 省略关键字参数 `mode` 时使用 legacy 并保留原 JSON 结构。重放旧记录时照用保存的时段，包括旧版凌晨的 afternoon。
-
-运行回归与统计测试（Python 3.8+，标准库）用 `python3 -m unittest discover -s tests -v`。
-
-### 像线下一样自己抽
-
-先洗牌，给出 78 个固定编号。用户选几个数，就按输入顺序翻开对应的牌。三牌阵选 3 个，其他牌阵按各自张数。每张牌的朝向在洗牌时独立确定，正逆各 50%。不再进行牌位、时段或正位加权。
+在仓库或已安装的技能目录里运行以下命令。先洗牌，保存返回的完整 `commitment`，再让用户选号。
 
 ```bash
 python3 scripts/self_draw.py prepare --spread three
-# 向用户展示完整 commitment，等待用户选号。以下为选择 17、3、52 的示例。
-python3 scripts/self_draw.py reveal --commitment "<上一步的完整校验码>" --picks 17 3 52
 ```
 
-`prepare` 只公开牌阵、时段、张数、版本和校验码等信息。临时目录里按校验码暂存种子、时段和牌阵，不保存问题。两轮须在同一用户、同一临时目录运行。输错编号可以修正，不会换牌。成功翻牌后清理临时记录，请保留输出供回放。未完成的记录可能留在临时目录，系统清理后无法凭校验码单独恢复。
-
-`pick-v1` 按固定种子生成整副牌，SHA-256 校验码绑定版本、牌阵、时段、种子、完整牌序和正逆位。对照选号前公布的校验码可检查前后一致性，无法证明洗牌者此前没有挑选种子。需要图片时给 reveal 或 replay 加 `--deck visual`。回放例子使用测试中的已知记录。
+将下面的校验码替换成上一步的值，按用户给出的顺序输入数字。编号范围是 1–78，数量与牌阵张数一致。
 
 ```bash
-python3 scripts/self_draw.py replay --spread three --seed 123 --time-factor night --commitment 45b779c7b4f1ead7984bf6a2ab766427e870a10eee3fa2d1dd1591dbc8e51c7f --picks 17 3 52
+python3 scripts/self_draw.py reveal --commitment "<完整校验码>" --picks 17 3 52 --deck visual
 ```
 
-### 可选视觉牌面
+- **选号前**，`pick-v1` 已经固定全部牌序和朝向。每张牌独立决定正逆，各 50%，不受时段和牌位影响。
+- **选号时**，数量不对、重复或越界都可以沿用原校验码更正。临时记录只含牌阵、种子和时段，不保存问题。若临时记录被清理，单靠校验码无法恢复牌组。
+- **翻牌后**，脚本清理临时记录。保存结果里的 `spread`、`seed`、`time_factor`、`commitment` 和原顺序的 `picks`，即可回放。SHA-256 校验码可核对选号前后的牌组是否一致，无法证明事前没有筛选种子。
+
+下面是一组可以直接运行的回放示例，结果依次为圣杯骑士逆位、权杖八正位、星币八正位。
 
 ```bash
-python3 scripts/draw.py --mode uniform --spread three --question "事业方向" --deck visual
+python3 scripts/self_draw.py replay --spread three --seed 123 --time-factor night \
+  --commitment 45b779c7b4f1ead7984bf6a2ab766427e870a10eee3fa2d1dd1591dbc8e51c7f --picks 17 3 52
 ```
 
-原有默认文本输出保持不变。开启视觉模式后，每张牌新增 `image.path`（本地图像绝对路径）及 `image.rotation_degrees`（正位 0 / 逆位 180），结果新增 `deck`。Agent 应把实际抽中的图像按牌阵顺序展示给用户（按 rotation_degrees 处理正逆位），解读继续使用既有牌义及牌间关系，不依赖模型视觉能力。
+## 自动抽牌与旧版兼容
 
-内置 JPEG 为 768 × 1152，供模型读取与展示；[完整 1024 × 1536 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1) 为独立预发布。牌面为初版设计，非印刷成品。视觉素材许可与代码 MIT 许可分开，暂未最终确定。
+```bash
+python3 scripts/draw.py --spread single --mode uniform
+python3 scripts/draw.py --spread three --mode uniform --question "事业方向" --deck visual
+python3 scripts/draw.py --spread three --mode uniform --seed 42 --time-factor night
+```
 
-## 许可
+| 自动模式 | 牌面抽取规则 | 时段影响 |
+| --- | --- | --- |
+| `uniform` | Skill 默认使用。所有剩余牌等概率 | 仅记录 |
+| `limited` | 仅关键位的大牌权重乘 1.15 | 仅记录 |
+| `legacy` | 关键位的大牌权重乘 60/28 | 早晨火风、午后水土、夜间大牌再乘 1.08 |
 
-MIT
+三种自动模式都无放回，正位概率一般为 60%，部分牌位为 70%。[牌阵定义](scripts/draw.py) 中每个位置的第一个数字标记关键位，第二个数字标记正位加成。自选抽牌另用独立的 50% 正位概率。
+
+**升级注意**　Skill 会显式传 `--mode uniform`。直接运行旧命令时，省略 `--mode` 或调用 Python 函数时省略 `mode`，仍使用原加权规则和原 JSON 字段。显式指定模式时结果会附上 `mode`。
+
+回放请保留牌阵、模式、完整整数种子和原时段。旧记录没有模式时照旧省略。时段按运行机器的本地时间划分，06–11 时为 `morning`，12–17 时为 `afternoon`，其余为 `night`。本版修复了凌晨归类，回放旧记录时仍传入当时保存的值，包括凌晨的 `afternoon`。显式种子不受问题措辞影响。
+
+## 视觉牌面与许可
+
+自动抽牌、`reveal` 和 `replay` 均可加 `--deck visual`。脚本校验对应文件的 SHA-256 后，在 JSON 中返回本地绝对路径 `image.path` 和旋转角度 `image.rotation_degrees`。正位为 0°，逆位为 180°。图片由客户端展示，不改变抽牌结果。
+
+代码使用 [MIT 许可](LICENSE)。仓库内置 78 张 768 × 1152 JPEG，另有 [deck-v0.1 高清 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1)。视觉素材单独授权，许可尚未最终确定。
+
+## 测试与参考
+
+在仓库根目录运行回归与统计测试。
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖时段边界、抽样分布、旧记录回放、自选校验、固定编号、牌图完整性和正逆位旋转。解读规则见 [牌义框架](references/cards.md)、[牌间关系](references/card-relations.md) 和 [经典组合](references/combinations.md)。
