@@ -1,7 +1,7 @@
 ---
 name: tarot
 description: |
-  Use when the user asks for tarot/塔罗/占卜/抽牌/牌阵/每日一牌/运势/感情、事业、决策指引. Show the drawn artwork by default. Give Chinese readings grounded in the actual imagery, card meanings and user context. Preserve user agency and safety boundaries.
+  Use when the user asks for tarot/塔罗/占卜/抽牌/牌阵/每日一牌/运势/感情、事业、决策指引. Show the drawn artwork by default. Give Chinese readings grounded in card meanings and user context, with imagery as an optional reference. Preserve user agency and safety boundaries.
 ---
 
 # Tarot 塔罗占卜
@@ -54,7 +54,7 @@ python3 scripts/self_draw.py reveal --commitment "<校验码>" --picks 17 3 52 -
 python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-factor "<原时段>" --commitment "<校验码>" --picks 17 3 52
 ```
 
-## 先展示牌面，再读画面
+## 牌面展示与可选的意象解读
 
 翻牌后，除非用户只要文字，先给出「查看完整牌阵」超链接，原样使用结果中的 spread_url（仅接受 https://tarot-notes.pages.dev/#v1/ 开头的链接），再尽量内联展示合图。即使内联图片显示失败也可直接打开本次牌阵。链接仅编码牌阵、牌名对应的图片编号和正逆位，任何持有者都可查看，不要追加问题、种子、会话或个人信息。没有该字段时沿用下方展示方式。
 
@@ -63,7 +63,7 @@ python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-f
 1. 默认直接展示合图。只执行一次抽牌或翻牌，把完整 JSON 保存到本次私有工作目录的 receipt.json，并读回用于解读。不要把 prepare、纯文字结果或用户问题发给外部服务。使用 Pillow ≥ 9.1 运行 `python3 scripts/render.py receipt.json spread.jpg`，输出使用本次独立的文件名。图片已按正逆位旋转，禁止再次旋转。按编号列出位置、牌名、正逆位。
    - 优先用宿主的内联图片输出能力直接发送生成的 JPEG 数据（例如支持 image 的环境用 image 输出本地图片数据）。有附件功能时同时附上可独立打开的合图。ChatGPT 支持文件导出时将成品存入 /mnt/data/ 下的独立文件，优先提供宿主返回的持久文件链接。只有 Markdown 时可嵌入已导出的图片并加打开链接。不要假定本地路径或临时链接能在手机显示。
    - 无 Pillow 或合图失败时直接展示已校验的单张图。缺图保留原位。看不到图片时只重发原结果，不重新抽牌。
-2. 能看图时，读取抽中的原画。每张选一个与问题有关的可见细节，例如光源、留白、视线、物件间的距离。先说看见了什么，再把由此产生的联想接到牌位和用户的具体经历，最后结合传统牌义及正逆位说明一种可能的理解。不要把联想当成事实，也不要虚构画面里没有的传统符号。
+2. 解读以用户的实际问题、传统牌义、正逆位、牌位及牌间关系为核心。牌图和画面描述仅供参考。若某个细节能帮助理解问题或牌义，可结合它进一步阐发。无需逐张分析画面，也可以完全不提视觉意象。不要把联想当成事实，也不要虚构画面里没有的传统符号。
 3. `image.description` 描述原图正放时的构图。若只能读到描述，注明「依据随牌画面描述」再引用，不声称亲眼看过。逆位按牌义和问题理解，别把旋转造成的上下颠倒解释成额外征兆。用户分享第一眼注意到的细节时，优先顺着那个细节探索。
 4. 多张牌可以比较光线、动作或距离的呼应与变化，再联系牌间关系。画面与常见牌义有张力时，允许两种理解并存，不强行归为吉凶。也可以问「你第一眼注意到了什么？」
 
@@ -85,7 +85,7 @@ python3 scripts/self_draw.py replay --spread three --seed "<原种子>" --time-f
 中文，温暖但清醒，emoji 适量：
 1. 先展示牌阵图片，按顺序标明位置、牌名、正逆位，附回放参数。
 2. 用一句话概括这组牌与提问的联系。
-3. 逐牌解读，区分画面观察、意象联想和传统牌义，回扣问题。纯文字时只用牌义和牌位。
+3. 逐牌解读，回扣问题。若引用画面，区分画面观察、意象联想和传统牌义。纯文字时只用牌义和牌位。
 4. 牌间关系分析（单张跳过）
 5. 综合解读：起点、张力、转折、出口、回响
 6. 3-4 字能量总结词
