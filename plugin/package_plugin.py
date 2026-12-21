@@ -26,7 +26,7 @@ with zipfile.ZipFile(f,'w',zipfile.ZIP_DEFLATED) as z:
         z.writestr(name+'.json',json.dumps(val,ensure_ascii=False,indent=2))
     z.write('public/icon.svg','assets/icon.svg')
     z.write('../LICENSE','LICENSE')
-    z.writestr('ARTWORK.txt','Illustrations may be distributed and displayed as part of this plugin only. All other rights reserved. MIT applies to code only.')
+    z.writestr('ARTWORK.txt','Illustrations may be distributed and displayed as part of this plugin only. All other rights reserved. The code license does not cover the illustrations.')
     z.write('instructions.md','skills/tarot/SKILL.md')
     for sub in ('assets/deck-v0.1','scripts','references'):
         for item in sorted((Path('..')/sub).iterdir()):
