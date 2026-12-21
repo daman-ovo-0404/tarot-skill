@@ -181,7 +181,7 @@ python3 -m unittest discover -s tests -v
 
 ## 许可与插画
 
-代码使用 [MIT 许可](LICENSE)。78 张牌面插画由原权利人保留版权，可随塔罗手记的 Skill、网页应用和插件一同展示与分发，其他权利保留。MIT 许可不涵盖牌图。详见[插画授权说明](assets/deck-v0.1/ARTWORK.md)。
+项目自有代码采用 [MITNC-1.0](LICENSE)。此前按 MIT 分发的代码仍按原授权使用。78 张牌面插画由原权利人保留版权，可随塔罗手记的 Skill、网页应用和插件一同展示与分发，其他权利保留。代码许可证不涵盖牌图，牌图授权不变。详见[插画授权说明](assets/deck-v0.1/ARTWORK.md)。
 
 [仓库内置 JPEG 牌组](assets/deck-v0.1/) · [高清 PNG 原图包](https://github.com/daman-ovo-0404/tarot-skill/releases/tag/deck-v0.1)
 
